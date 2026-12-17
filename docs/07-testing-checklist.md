@@ -1,6 +1,6 @@
 # 07 — Testing Checklist (Phase 2 Hidden Flow Prototype)
 
-Mark each item on the test laptop. All tests use demo passcodes only.
+Mark each item on the test machine. All tests use demo passcodes only.
 Never run any test against the real Windows sign-in screen in this phase.
 
 ## Automated tests
@@ -46,14 +46,14 @@ All tests must pass before a release commit.
 - [ ] Wrong passcode shows `Incorrect password. Please try again.`, shakes, and clears.
 - [ ] Editing the field clears the error.
 - [ ] Empty submit shows `Enter your passcode.`
-- [ ] Correct first passcode (`Dual-1111`) clears the field and shows NO success text,
+- [ ] Correct first passcode (`<DEMO_PASSCODE_1>`) clears the field and shows NO success text,
       NO transition animation and NO screen change. The screen looks the same as before.
 - [ ] After the first correct passcode, a wrong passcode shows the exact same message
       `Incorrect password. Please try again.` with the same shake.
 - [ ] Button text is `Sign in` in both waiting states; `Checking…` during both checks.
 - [ ] Caps Lock warning appears when Caps Lock is on.
 - [ ] "Show" toggle reveals and hides the typed passcode.
-- [ ] Only after the second correct passcode (`Stage-2222`) the success screen appears.
+- [ ] Only after the second correct passcode (`<DEMO_PASSCODE_2>`) the success screen appears.
 - [ ] Success text clearly says Windows was not authenticated or unlocked.
 - [ ] "Restart demo" returns to the same sign-in screen with empty fields.
 - [ ] Accessibility labels and tooltips contain no step information.

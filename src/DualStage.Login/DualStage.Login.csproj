@@ -23,7 +23,8 @@
     <None Update="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <Resource Include="Assets\Wallpaper.jpg" />
+    <!-- Local-only asset: ignored by Git and embedded only when present. -->
+    <Resource Include="Assets\Wallpaper.jpg" Condition="Exists('Assets\Wallpaper.jpg')" />
   </ItemGroup>
 
 </Project>

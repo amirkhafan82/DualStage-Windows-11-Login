@@ -28,6 +28,7 @@ public partial class MainWindow : Window
     public MainWindow(MainViewModel vm, IShortcutService shortcuts, IMonitorService monitor, ILogService log)
     {
         InitializeComponent();
+        LoadWallpaperSafely();
 
         _vm = vm;
         _shortcuts = shortcuts;
@@ -290,5 +291,29 @@ public partial class MainWindow : Window
         _vm.PropertyChanged -= OnViewModelPropertyChanged;
         _shortcuts.ExitRequested -= OnExitRequested;
         _vm.Dispose();
+    }
+
+    private void LoadWallpaperSafely()
+    {
+        try
+        {
+            Uri uri = new Uri("pack://application:,,,/DualStage.Login;component/Assets/Wallpaper.jpg", UriKind.Absolute);
+            if (Application.GetResourceStream(uri) is null)
+            {
+                WallpaperImage.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+            bitmap.BeginInit();
+            bitmap.UriSource = uri;
+            bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            bitmap.EndInit();
+            WallpaperImage.Source = bitmap;
+        }
+        catch
+        {
+            WallpaperImage.Visibility = Visibility.Collapsed;
+        }
     }
 }

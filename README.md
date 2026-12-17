@@ -27,8 +27,11 @@ authentication is **not** implemented.
 
 | Internal step | Passcode |
 | --- | --- |
-| First | `Dual-1111` |
-| Second | `Stage-2222` |
+| First | `<DEMO_PASSCODE_1>` |
+| Second | `<DEMO_PASSCODE_2>` |
+
+The placeholders above are examples. Use the local demo values configured in
+`appsettings.json`. They are not Windows credentials.
 
 Never enter your real Microsoft Account password in this prototype.
 

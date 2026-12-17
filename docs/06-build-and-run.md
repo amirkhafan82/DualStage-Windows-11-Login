@@ -57,12 +57,28 @@ dotnet test tests/DualStage.Login.Tests/DualStage.Login.Tests.csproj -c Release
 
 | Internal step | Passcode |
 | --- | --- |
-| First | `Dual-1111` |
-| Second | `Stage-2222` |
+| First | `<DEMO_PASSCODE_1>` |
+| Second | `<DEMO_PASSCODE_2>` |
+
+The placeholders above are examples. Use the local demo values configured in
+`appsettings.json`. They are not Windows credentials.
 
 Change them in `src/DualStage.Login/appsettings.json`. Both wrong passcodes and the
 empty-password case show the same generic error message, so the failure path can be
 tested without knowing the internal step.
+
+## Local wallpaper (not committed)
+
+The sign-in background `src/DualStage.Login/Assets/Wallpaper.jpg` is a local-only
+asset. It is ignored by Git because it is derived from a Microsoft copyrighted
+Windows image and must not be redistributed.
+
+- On a Windows 11 machine, generate it locally:
+  `python scripts/generate_wallpaper.py` (requires Pillow and numpy).
+- Or copy your own `Wallpaper.jpg` (1920 x 1080) into `src/DualStage.Login/Assets/`.
+- If the file is absent, the Release build still succeeds and the app uses its
+  solid blue fallback background. No code change is needed.
+- Local screenshots in `docs/screenshots/` are also ignored for the same reason.
 
 ## Exit shortcuts
 

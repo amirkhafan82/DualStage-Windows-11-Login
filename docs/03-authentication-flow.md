@@ -103,8 +103,8 @@ clears the passcode buffer and the reveal toggle before the window closes.
 
 Set in `appsettings.json` under `Authentication`:
 
-- First passcode: `Dual-1111`
-- Second passcode: `Stage-2222`
+- First passcode: `<DEMO_PASSCODE_1>`
+- Second passcode: `<DEMO_PASSCODE_2>`
 
 These values are demonstration data. They are not linked to any Windows account.
 

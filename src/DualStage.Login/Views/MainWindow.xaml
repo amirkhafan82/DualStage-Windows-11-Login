@@ -22,7 +22,7 @@
     <Grid x:Name="Root" ClipToBounds="True">
 
         <!-- Windows 11-inspired wallpaper -->
-        <Image Source="pack://application:,,,/Assets/Wallpaper.jpg"
+        <Image x:Name="WallpaperImage"
                Stretch="UniformToFill"
                RenderOptions.BitmapScalingMode="HighQuality" />
 
