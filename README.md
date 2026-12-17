@@ -1,34 +1,42 @@
 # DualStage Windows 11 Login
 
-A Windows 11-inspired sign-in prototype with a hidden two-step demo flow for a
-personal laptop.
+A Windows 11-inspired **post-logon visual gate** for a personal computer. After the
+normal Windows sign-in, the app opens a fullscreen click-to-enter screen with a
+hidden two-passcode flow. After both passcodes pass, the window closes and the
+normal desktop is visible.
 
-**This repository is still a safe, standalone visual prototype.** It is a normal
-WPF desktop app. It does **not** authenticate Windows, does **not** unlock the
-desktop, and does **not** change any Windows security setting. Native Windows
-authentication is **not** implemented.
+**This is a visual gate, not Windows authentication.** Windows signs you in first
+with its real sign-in method. The app only covers the desktop after that. It does
+not unlock Windows, does not change Windows security, and does not stop Task
+Manager, `Ctrl + Alt + Del`, Safe Mode or another account. See
+`docs/21-security-and-bypass-analysis.md`.
 
-## Current phase (Phase 6 — post-logon gate research only)
+## Current phase (Phase 7 — post-logon gate implemented)
 
-- Threat model, risk matrix and architecture comparison are complete.
-- Disposable Windows 11 Home VM lab plan and independent recovery plan are written.
-- Read-only host inspection is summarized in generic terms in
-  `docs/14-host-environment-investigation.md`. Detailed host data is kept outside
-  version control.
-- **Decision for the original architecture: NO-GO.** A hidden mandatory two-step
-  gate inside genuine Windows sign-in cannot be built with officially supported
-  APIs while keeping native sign-in, Windows Hello and recovery intact, and while
-  forbidding custom code from handling the real password or disabling/wrapping
-  system providers. See `docs/11-authentication-architecture-comparison.md`.
-- The hidden two-passcode flow remains a visual prototype only. Both passcodes are
-  knowledge-based secrets; this is not MFA.
+- Fullscreen borderless topmost window on the monitor under the mouse cursor.
+- Click-to-enter welcome screen, then the hidden two-passcode entry flow with one
+  generic error message and identical presentation for both steps.
+- After the second passcode succeeds, a short success mark shows, then the window
+  fades out and closes so the normal desktop is visible.
+- No Explorer, shell, Winlogon, Credential Provider or Windows sign-in change.
+- **Startup is not enabled on the local machine.** The per-user Startup shortcut scripts
+  are ready in `scripts/` for later approval.
+- Decision for the original pre-logon architecture remains **NO-GO**. Option D
+  (post-logon visual gate) is implemented as a normal user-mode app.
 - No native Credential Provider was built or registered. No VM was created yet.
-- Phase 6 studies a **post-logon** design: Windows signs the account in first, and
-  the custom app runs at logon and shows the hidden two-passcode gate before
-  starting or revealing Explorer. On Windows 11 Home this can give the visual
-  experience only, not access control. Shell Launcher and Assigned Access are not
-  supported on Home. See `docs/19-post-logon-gate-architecture.md`. Nothing was
-  configured on the local machine.
+
+## How the experience works
+
+1. Windows starts normally.
+2. You sign in with your normal Windows method.
+3. This app starts at logon (only after the Startup shortcut is approved and added).
+4. A fullscreen sign-in screen appears with the account name and a **Sign in** button.
+5. Click **Sign in** to open the passcode field.
+6. Enter passcode X. The screen stays the same.
+7. Enter passcode Y. The screen stays the same.
+8. Any wrong passcode shows the same message: `Incorrect password. Please try again.`
+9. After the second correct passcode, the window fades out and closes. The desktop
+   is visible.
 
 ## Stack
 
@@ -37,7 +45,7 @@ authentication is **not** implemented.
 - x64
 - MVVM; no third-party packages in the app. Tests use xUnit.
 
-## Demo credentials (prototype only)
+## Demo credentials (app-level only)
 
 | Internal step | Passcode |
 | --- | --- |
@@ -47,15 +55,40 @@ authentication is **not** implemented.
 The placeholders above are examples. Use the local demo values configured in
 `appsettings.json`. They are not Windows credentials.
 
-Never enter your real Microsoft Account password in this prototype.
+These are demo values in `appsettings.json`. Never use your Windows password or PIN
+as a passcode. The two passcodes are knowledge-based secrets only; they are not MFA.
 
-## Exit shortcuts (while the prototype runs on the desktop)
+## Exit and recovery (application-level only)
 
-- `Ctrl + Alt + F12` — exit immediately and clear the fields
-- `Esc` — exit when the window has focus
-- `Alt + F4` — close the window
+- `Esc` — close the gate and return to the desktop
+- `Alt + F4` — close the gate
+- `Ctrl + Alt + F12` — global exit while the gate runs, if the hotkey is free
+- On-screen **Exit** button
 
-These are not pre-logon recovery shortcuts. See `docs/04-emergency-shortcuts.md`.
+These keys only close this app. The app does not intercept `Ctrl + Alt + Del` or
+other Windows secure sequences. Ending the app or a crash never disables Explorer.
+See `docs/04-emergency-shortcuts.md` and `docs/22-recovery-and-rollback.md`.
+
+## Startup integration (for later approval — not applied)
+
+The selected mechanism is one **per-user Startup folder shortcut**. It is fully
+reversible and needs no administrator rights.
+
+```powershell
+# Dry run: show the plan only, change nothing
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Install-Startup.ps1
+
+# Apply: create the shortcut for the current user only
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Install-Startup.ps1 -Apply
+
+# Dry run / apply removal
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Uninstall-Startup.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Uninstall-Startup.ps1 -Apply
+```
+
+The scripts write only to the current user's Startup folder. They do not write to
+`HKLM`, the Run key, Task Scheduler, Winlogon, shell values, services or providers.
+No automatic Windows sign-in is configured.
 
 ## Build, run and test
 
@@ -89,3 +122,4 @@ Full instructions: `docs/06-build-and-run.md`.
 | [20 — Windows Home shell compatibility](docs/20-windows-home-shell-compatibility.md) | Edition support for Shell Launcher, Assigned Access, automatic sign-in and startup apps |
 | [21 — Security and bypass analysis](docs/21-security-and-bypass-analysis.md) | Post-logon gate bypasses, crash behavior, real controls |
 | [22 — Recovery and rollback](docs/22-recovery-and-rollback.md) | Remove the gate, Safe Mode, WinRE, drills, stop conditions |
+| [23 — Post-logon gate implementation](docs/23-post-logon-gate-implementation.md) | Phase 7 implementation, startup procedure, manual tests, limits |

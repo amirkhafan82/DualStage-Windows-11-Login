@@ -134,6 +134,23 @@ Phase 6 gates before any implementation:
 | P6-4 | Recovery drills in `docs/22-recovery-and-rollback.md` section 8 pass on the VM. |
 | P6-5 | Any change to the local machine is explicitly approved; no Winlogon, Shell, account or provider change. |
 
+## Phase 7 — Post-logon gate implementation (done, visual gate only)
+
+Option D is implemented as a normal user-mode WPF app. See
+`docs/23-post-logon-gate-implementation.md`.
+
+- Fullscreen borderless topmost window with click-to-enter Welcome screen, hidden
+  two-passcode entry, generic error and automatic close after success.
+- Per-user Startup folder shortcut scripts in `scripts/` are ready for approval.
+  They were not applied on the local machine.
+- No Explorer, shell, Winlogon, Credential Provider, account or policy change.
+- No automatic Windows sign-in.
+- The gate is a visual experience only, not Windows authentication or access
+  control. The original pre-logon architecture remains NO-GO.
+
+Remaining gates: explicit user approval to run `Install-Startup.ps1 -Apply`, and VM
+or manual checks listed in `docs/23-post-logon-gate-implementation.md` section 6.
+
 ## Hard rules carried forward
 
 - Never sacrifice access to the original Windows account.
