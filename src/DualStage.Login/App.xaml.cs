@@ -22,7 +22,7 @@ public partial class App : Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
 
-        try
+        StartupResult<MainWindow> result = StartupCoordinator.Run(() =>
         {
             AppOptions options = new ConfigurationLoader(log).Load();
 
@@ -37,31 +37,32 @@ public partial class App : Application
                 log);
             _viewModel = viewModel;
 
-            var window = new MainWindow(
+            return new MainWindow(
                 viewModel,
                 new HotkeyService(log),
                 new MonitorService(),
                 log);
+        }, log);
+
+        if (result.Succeeded && result.Value is { } window)
+        {
             MainWindow = window;
             window.Show();
+            log.Info("Post-logon gate started.");
+            return;
+        }
 
-            log.Info("Prototype started (standalone visual prototype).");
-        }
-        catch (Exception ex)
-        {
-            log.Error("Startup failed.", ex);
-            MessageBox.Show(
-                "The prototype could not start.\n\nNo Windows setting was changed. See the log in %LOCALAPPDATA%\\DualStageLogin\\logs for details.",
-                "Windows 11 Sign-In (Prototype)",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
-            Shutdown(1);
-        }
+        MessageBox.Show(
+            "The sign-in screen could not start.\n\nNo Windows setting was changed. See the log in %LOCALAPPDATA%\\DualStageLogin\\logs for details.",
+            "Windows 11 Sign-In",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
+        Shutdown(1);
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _log?.Info("Prototype exited.");
+        _log?.Info("Gate exited.");
         _viewModel?.Dispose();
         base.OnExit(e);
     }
@@ -83,8 +84,8 @@ public partial class App : Application
         if (e.Exception is not OperationCanceledException)
         {
             MessageBox.Show(
-                "Something went wrong. The prototype will close safely.\n\nNo Windows setting was changed.",
-                "Windows 11 Sign-In (Prototype)",
+                "Something went wrong. The sign-in screen will close safely.\n\nNo Windows setting was changed.",
+                "Windows 11 Sign-In",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
