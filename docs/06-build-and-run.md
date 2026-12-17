@@ -1,0 +1,66 @@
+# 06 — Build and Execution Instructions
+
+## Requirements
+
+- Windows 11 x64
+- .NET 10 SDK (10.0.x) — Visual Studio 2026 with the ".NET desktop development"
+  workload, or the standalone .NET 10 SDK.
+- No NuGet packages are needed.
+
+## Build (command line)
+
+From the repository root:
+
+```powershell
+dotnet build src/DualStage.Login/DualStage.Login.csproj -c Release
+```
+
+If `dotnet` is not on PATH after a user-local SDK install, use:
+
+```powershell
+$env:PATH = "$env:USERPROFILE\.dotnet;$env:PATH"
+```
+
+## Run
+
+```powershell
+dotnet run --project src/DualStage.Login/DualStage.Login.csproj
+```
+
+Or start the built executable:
+
+```
+src\DualStage.Login\bin\Release\net10.0-windows\win-x64\DualStage.Login.exe
+```
+
+## Visual Studio
+
+1. Open `DualStage.Login.sln`.
+2. Set `DualStage.Login` as the startup project.
+3. Select `Release` and `x64`.
+4. Press F5.
+
+## Demo credentials
+
+| Stage | Passcode |
+| --- | --- |
+| Stage 1 | `Dual-1111` |
+| Stage 2 | `Stage-2222` |
+
+Change them in `src/DualStage.Login/appsettings.json`. Wrong passcodes show the
+prototype error messages so the failure path can be tested.
+
+## Exit shortcuts
+
+- `Ctrl + Alt + F12` — global exit while the app runs
+- `Esc`, `Alt + F4` — exit while the window is focused
+
+See `docs/04-emergency-shortcuts.md` for scope limits.
+
+## Notes
+
+- The app runs as a normal desktop program. It does not install a service, driver,
+  credential provider, or scheduled task.
+- If SmartScreen or your antivirus warns about the unsigned local build, allow the
+  local output only after checking the source.
+- Logs: `%LOCALAPPDATA%\DualStageLogin\logs\app.log`
