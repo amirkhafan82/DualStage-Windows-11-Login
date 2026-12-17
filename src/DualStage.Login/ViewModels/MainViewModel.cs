@@ -7,17 +7,12 @@ using DualStage.Login.Services;
 namespace DualStage.Login.ViewModels;
 
 /// <summary>
-/// Owns the prototype state machine and all presentation state of the window.
-/// Views bind to it and never call authentication code directly.
+/// Owns the presentation state of the window. Views bind only to <see cref="UiState"/>
+/// and presentation properties. Internal authentication states stay inside
+/// <see cref="IAuthenticationEngine"/> and are never exposed to the view.
 /// </summary>
 public sealed class MainViewModel : ObservableObject, IDisposable
 {
-    public const string Stage1Indicator = "STAGE 1 OF 2";
-    public const string Stage2Indicator = "STAGE 2 OF 2";
-    public const string Stage1Title = "Stage 1 of 2 — First passcode";
-    public const string Stage2Title = "Stage 2 of 2 — Second passcode";
-    public const string Stage1Hint = "Enter the first demo passcode to continue.";
-    public const string Stage2Hint = "Enter the second demo passcode to finish the demonstration.";
     public const string EmptyPasscodeMessage = "Enter your passcode.";
     public const string Stage1ErrorMessage = "Incorrect password, but you're getting close!";
     public const string Stage2ErrorMessage = "Incorrect password. Please check the second passcode and try again.";
@@ -25,7 +20,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private static readonly CultureInfo UiCulture = CultureInfo.GetCultureInfo("en-US");
 
-    private readonly IAuthenticationService _auth;
+    private readonly IAuthenticationEngine _engine;
     private readonly IClockService _clock;
     private readonly IAppExitService _exitService;
     private readonly IErrorHandler _errorHandler;
@@ -34,7 +29,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _clockTimer;
 
     private CancellationTokenSource? _verifyCts;
-    private LoginState _state = LoginState.Stage1;
+    private UiState _uiState = UiState.Ready;
+    private bool _isExiting;
     private string _passcode = string.Empty;
     private string _errorMessage = string.Empty;
     private string _clockTime = string.Empty;
@@ -46,13 +42,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public MainViewModel(
         AppOptions options,
-        IAuthenticationService auth,
+        IAuthenticationEngine engine,
         IClockService clock,
         IAppExitService exitService,
         IErrorHandler errorHandler,
         ILogService log)
     {
-        _auth = auth;
+        _engine = engine;
         _clock = clock;
         _exitService = exitService;
         _errorHandler = errorHandler;
@@ -69,7 +65,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 ErrorMessage = ErrorHandler.GenericUserMessage;
             });
 
-        RestartCommand = new RelayCommand(Restart, () => State == LoginState.Success);
+        RestartCommand = new RelayCommand(Restart, () => _engine.State == AuthenticationState.Authenticated);
         ExitCommand = new RelayCommand(RequestExit);
         ToggleRevealCommand = new RelayCommand(() => IsPasscodeRevealed = !IsPasscodeRevealed);
 
@@ -99,19 +95,20 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public RelayCommand ToggleRevealCommand { get; }
 
-    public LoginState State
+    /// <summary>Presentation state. This is the only state the view observes.</summary>
+    public UiState UiState
     {
-        get => _state;
+        get => _uiState;
         private set
         {
-            if (_state == value)
+            if (_uiState == value)
             {
                 return;
             }
 
-            _state = value;
+            _uiState = value;
             OnPropertyChanged();
-            RaiseStateDependents();
+            RaiseUiDependents();
         }
     }
 
@@ -172,40 +169,25 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         set => SetProperty(ref _capsLockOn, value);
     }
 
-    public bool IsEntryVisible => State is LoginState.Stage1 or LoginState.Verifying1 or LoginState.Stage1Error
-        or LoginState.Stage2 or LoginState.Verifying2 or LoginState.Stage2Error;
+    public bool IsEntryVisible => !_isExiting && UiState != UiState.Completed;
 
-    public bool IsSuccessVisible => State == LoginState.Success;
+    public bool IsSuccessVisible => !_isExiting && UiState == UiState.Completed;
 
-    public bool IsErrorVisible => !string.IsNullOrEmpty(ErrorMessage);
+    public bool IsErrorVisible => IsEntryVisible && !string.IsNullOrEmpty(ErrorMessage);
 
-    public bool IsBusy => State is LoginState.Verifying1 or LoginState.Verifying2;
+    public bool IsBusy => UiState == UiState.Checking;
 
     public bool IsInputEnabled => IsEntryVisible && !IsBusy;
 
     public bool IsRevealEnabled => IsInputEnabled;
 
-    public string StageIndicator => State is LoginState.Stage2 or LoginState.Verifying2 or LoginState.Stage2Error
-        ? Stage2Indicator
-        : Stage1Indicator;
-
-    public string StageTitle => State is LoginState.Stage2 or LoginState.Verifying2 or LoginState.Stage2Error
-        ? Stage2Title
-        : Stage1Title;
-
-    public string StageHint => State is LoginState.Stage2 or LoginState.Verifying2 or LoginState.Stage2Error
-        ? Stage2Hint
-        : Stage1Hint;
-
-    public string SubmitButtonText => IsBusy ? "Checking…" : "Sign in";
+    public string SubmitButtonText => UiState == UiState.Checking ? "Checking…" : "Sign in";
 
     /// <summary>Clears buffers and cancels pending work. Safe to call more than once.</summary>
     public void PrepareExit()
     {
-        if (State != LoginState.Exiting)
-        {
-            State = LoginState.Exiting;
-        }
+        _isExiting = true;
+        _engine.BeginExit();
 
         try
         {
@@ -220,11 +202,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ErrorMessage = string.Empty;
         IsPasscodeRevealed = false;
         ClearPasscodeSilently();
+        UpdateUiState();
     }
 
     public void RequestExit()
     {
-        if (State == LoginState.Exiting)
+        if (_isExiting)
         {
             return;
         }
@@ -236,7 +219,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private async Task SubmitAsync()
     {
-        if (State is not (LoginState.Stage1 or LoginState.Stage1Error or LoginState.Stage2 or LoginState.Stage2Error))
+        if (_isExiting || !_engine.IsAwaitingInput)
         {
             return;
         }
@@ -248,67 +231,85 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        LoginStage stage = State is LoginState.Stage2 or LoginState.Stage2Error ? LoginStage.Second : LoginStage.First;
-
         _verifyCts?.Dispose();
         _verifyCts = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token);
         CancellationToken token = _verifyCts.Token;
 
         ErrorMessage = string.Empty;
-        State = stage == LoginStage.First ? LoginState.Verifying1 : LoginState.Verifying2;
+
+        Task<AuthResult> verifyTask;
+        try
+        {
+            verifyTask = _engine.VerifyAsync(code, token);
+        }
+        catch (Exception ex)
+        {
+            HandleVerificationError(ex);
+            return;
+        }
+
+        UpdateUiState();
 
         AuthResult result;
         try
         {
-            result = await _auth.VerifyAsync(stage, code, token);
+            result = await verifyTask;
         }
         catch (OperationCanceledException)
         {
+            UpdateUiState();
             return;
         }
         catch (Exception ex)
         {
-            _errorHandler.Report(ex, "authentication service");
-            if (State == LoginState.Exiting)
-            {
-                return;
-            }
-
-            IsPasscodeRevealed = false;
-            ClearPasscodeSilently();
-            ErrorMessage = ErrorHandler.GenericUserMessage;
-            State = stage == LoginStage.First ? LoginState.Stage1Error : LoginState.Stage2Error;
+            HandleVerificationError(ex);
             return;
         }
 
-        if (State == LoginState.Exiting)
+        if (_isExiting)
         {
             return;
         }
 
+        ResetInput();
         if (result.Succeeded)
         {
-            ResetInput();
-            State = stage == LoginStage.First ? LoginState.Stage2 : LoginState.Success;
+            ErrorMessage = string.Empty;
         }
         else
         {
-            ResetInput();
-            ErrorMessage = stage == LoginStage.First ? Stage1ErrorMessage : Stage2ErrorMessage;
-            State = stage == LoginStage.First ? LoginState.Stage1Error : LoginState.Stage2Error;
+            ErrorMessage = result.Stage == LoginStage.First ? Stage1ErrorMessage : Stage2ErrorMessage;
         }
+
+        UpdateUiState();
+    }
+
+    private void HandleVerificationError(Exception ex)
+    {
+        _errorHandler.Report(ex, "authentication service");
+        if (_isExiting)
+        {
+            return;
+        }
+
+        IsPasscodeRevealed = false;
+        ClearPasscodeSilently();
+        _engine.MarkFailed();
+        ErrorMessage = ErrorHandler.GenericUserMessage;
+        UpdateUiState();
     }
 
     private void Restart()
     {
-        if (State != LoginState.Success)
+        if (_engine.State != AuthenticationState.Authenticated)
         {
             return;
         }
 
         ErrorMessage = string.Empty;
         ResetInput();
-        State = LoginState.Stage1;
+        _engine.Reset();
+        UpdateUiState();
         _log.Info("Demo restarted.");
     }
 
@@ -321,16 +322,29 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private void ClearErrorOnEdit()
     {
-        if (State == LoginState.Stage1Error)
+        if (_engine.State == AuthenticationState.Failed)
         {
             ErrorMessage = string.Empty;
-            State = LoginState.Stage1;
+            _engine.AcknowledgeFailure();
+            UpdateUiState();
         }
-        else if (State == LoginState.Stage2Error)
+    }
+
+    private void UpdateUiState()
+    {
+        UiState mapped = _isExiting ? UiState.Ready : _engine.State switch
         {
-            ErrorMessage = string.Empty;
-            State = LoginState.Stage2;
-        }
+            AuthenticationState.Authenticated => UiState.Completed,
+            AuthenticationState.Failed => UiState.Error,
+            AuthenticationState.VerifyingFirst or AuthenticationState.VerifyingSecond => UiState.Checking,
+            _ => UiState.Ready,
+        };
+
+        UiState = mapped;
+
+        // Exit and engine changes can keep the same presentation state but still change
+        // the visibility of the entry area, so refresh the dependent properties.
+        RaiseUiDependents();
     }
 
     private void ResetInput()
@@ -352,7 +366,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void RaiseStateDependents()
+    private void RaiseUiDependents()
     {
         OnPropertyChanged(nameof(IsEntryVisible));
         OnPropertyChanged(nameof(IsSuccessVisible));
@@ -360,9 +374,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsBusy));
         OnPropertyChanged(nameof(IsInputEnabled));
         OnPropertyChanged(nameof(IsRevealEnabled));
-        OnPropertyChanged(nameof(StageIndicator));
-        OnPropertyChanged(nameof(StageTitle));
-        OnPropertyChanged(nameof(StageHint));
         OnPropertyChanged(nameof(SubmitButtonText));
         SubmitCommand.RaiseCanExecuteChanged();
         RestartCommand.RaiseCanExecuteChanged();

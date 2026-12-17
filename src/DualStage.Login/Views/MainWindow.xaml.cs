@@ -72,6 +72,7 @@ public partial class MainWindow : Window
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         SyncPasswordBoxFromViewModel();
+        PlayEntryAnimation();
         FocusPasscodeInput();
     }
 
@@ -146,8 +147,8 @@ public partial class MainWindow : Window
                 FocusPasscodeInput();
                 break;
 
-            case nameof(MainViewModel.State):
-                OnStateChanged();
+            case nameof(MainViewModel.UiState):
+                OnUiStateChanged();
                 break;
 
             case nameof(MainViewModel.ErrorMessage):
@@ -174,25 +175,20 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnStateChanged()
+    private void OnUiStateChanged()
     {
-        LoginState state = _vm.State;
-
-        switch (state)
+        switch (_vm.UiState)
         {
-            case LoginState.Stage1:
-            case LoginState.Stage2:
-                PlayStageEnter();
+            case UiState.Ready:
                 FocusPasscodeInput();
                 break;
 
-            case LoginState.Stage1Error:
-            case LoginState.Stage2Error:
+            case UiState.Error:
                 PlayShake();
                 FocusPasscodeInput();
                 break;
 
-            case LoginState.Success:
+            case UiState.Completed:
                 PlaySuccess();
                 break;
         }
@@ -221,16 +217,18 @@ public partial class MainWindow : Window
             }));
     }
 
-    private void PlayStageEnter()
+    private void PlayEntryAnimation()
     {
-        StageContent.Opacity = 0;
-        StageSlide.Y = 14;
+        // Runs once at start-up. It never replays between internal verification states,
+        // so the entry screen looks identical throughout the whole sign-in flow.
+        EntryContent.Opacity = 0;
+        EntrySlide.Y = 14;
 
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
         var duration = new Duration(TimeSpan.FromMilliseconds(260));
 
-        StageContent.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
-        StageSlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, duration) { EasingFunction = ease });
+        EntryContent.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+        EntrySlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, duration) { EasingFunction = ease });
     }
 
     private void PlayShake()

@@ -27,9 +27,10 @@ public partial class App : Application
             AppOptions options = new ConfigurationLoader(log).Load();
 
             var authService = new DemoAuthenticationService(options.Authentication, log);
+            var authEngine = new AuthenticationEngine(authService);
             var viewModel = new MainViewModel(
                 options,
-                authService,
+                authEngine,
                 new SystemClockService(),
                 new AppExitService(),
                 new ErrorHandler(log),

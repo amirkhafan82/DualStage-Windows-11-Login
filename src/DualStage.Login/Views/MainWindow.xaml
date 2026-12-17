@@ -61,19 +61,17 @@
                                HorizontalAlignment="Center"
                                Margin="0,14,0,0" />
 
-                    <!-- Stage content -->
-                    <StackPanel x:Name="StageContent"
+                    <!-- Sign-in content (identical for every verification state) -->
+                    <StackPanel x:Name="EntryContent"
                                 Visibility="{Binding IsEntryVisible, Converter={StaticResource BoolToVis}}">
                         <StackPanel.RenderTransform>
-                            <TranslateTransform x:Name="StageSlide" Y="0" />
+                            <TranslateTransform x:Name="EntrySlide" Y="0" />
                         </StackPanel.RenderTransform>
 
-                        <TextBlock Text="{Binding StageIndicator}"
-                                   Style="{StaticResource CaptionTextStyle}"
-                                   Margin="0,26,0,8" />
-                        <TextBlock Text="{Binding StageTitle}"
-                                   Style="{StaticResource TitleTextStyle}" />
-                        <TextBlock Text="{Binding StageHint}"
+                        <TextBlock Text="Welcome"
+                                   Style="{StaticResource TitleTextStyle}"
+                                   Margin="0,26,0,0" />
+                        <TextBlock Text="Enter your passcode to continue."
                                    Style="{StaticResource SecondaryTextStyle}"
                                    Margin="0,6,0,0" />
 
@@ -169,6 +167,7 @@
                         <TextBlock Text="You entered both demo passcodes."
                                    Style="{StaticResource SecondaryTextStyle}"
                                    Margin="0,8,0,0" />
+
 
                         <Border CornerRadius="4"
                                 Background="#26FFC83D"
