@@ -14,8 +14,7 @@ namespace DualStage.Login.ViewModels;
 public sealed class MainViewModel : ObservableObject, IDisposable
 {
     public const string EmptyPasscodeMessage = "Enter your passcode.";
-    public const string Stage1ErrorMessage = "Incorrect password, but you're getting close!";
-    public const string Stage2ErrorMessage = "Incorrect password. Please check the second passcode and try again.";
+    public const string GenericErrorMessage = "Incorrect password. Please try again.";
     public const string SuccessMessage = "Demonstration complete. You completed the sign-in demonstration. Windows was not authenticated or unlocked.";
 
     private static readonly CultureInfo UiCulture = CultureInfo.GetCultureInfo("en-US");
@@ -271,15 +270,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
+        // One generic failure message for every failed verification. The result stage is
+        // internal only and is never used to choose wording, layout or animation.
         ResetInput();
-        if (result.Succeeded)
-        {
-            ErrorMessage = string.Empty;
-        }
-        else
-        {
-            ErrorMessage = result.Stage == LoginStage.First ? Stage1ErrorMessage : Stage2ErrorMessage;
-        }
+        ErrorMessage = result.Succeeded ? string.Empty : GenericErrorMessage;
 
         UpdateUiState();
     }

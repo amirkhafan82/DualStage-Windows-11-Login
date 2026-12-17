@@ -41,8 +41,9 @@ public sealed class DemoAuthenticationService : IAuthenticationService
         string expected = stage == LoginStage.First ? _options.Stage1Passcode : _options.Stage2Passcode;
         bool match = FixedTimeEquals(passcode, expected);
 
-        // Never log the passcode itself.
-        _log.Info($"Demo verification for stage {(int)stage}: {(match ? "match" : "no match")}.");
+        // Never log the passcode, the stage, or whether this step matched. Result details
+        // must not leak through logs.
+        _log.Info("Demo verification completed.");
 
         return match ? AuthResult.Success(stage) : AuthResult.Failure(stage);
     }
