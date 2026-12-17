@@ -213,3 +213,21 @@ the real sign-in screen, all of these must be true:
 - Windows Hello for Business authentication method (Entra ID) — https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-windows-hello
 - How Windows Hello for Business authentication works — https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/how-it-works-authentication
 - Smart Card Architecture (sign-in components table) — https://learn.microsoft.com/en-us/windows/security/identity-protection/smart-cards/smart-card-architecture
+---
+
+## Phase 3 repository security audit
+
+Reviewed during Phase 3 (research and documentation only; no code behavior changed):
+
+| Check | Result |
+| --- | --- |
+| `bin/` and `obj/` tracked by Git | Not tracked. Ignored by `.gitignore` (`bin/`, `obj/`); directories exist only locally and are untracked/ignored. |
+| Other build artifacts, logs, binaries, packages tracked | None tracked (`*.dll`, `*.exe`, `*.pdb`, `*.log`, `*.trx`, `TestResults/` are not present in Git). |
+| `.gitignore` coverage | Added `.NET` build/test/IDE rules (`*.user`, `*.suo`, `.vs/`, `TestResults/`, `*.trx`, `*.coverage`, `*.nupkg`, `logs/`, `*.log`, `x64/`, `x86/`, etc.) and archive rule `*.zip` so the untracked local `docs.zip` cannot be committed by accident. |
+| Plaintext demo credentials | `src/DualStage.Login/appsettings.json` holds `<DEMO_PASSCODE_1>` and `<DEMO_PASSCODE_2>`. These are demo values only, not linked to Windows, and are documented as non-secret. The real Microsoft Account password must never be stored there. |
+| Unnecessary permissions | `app.manifest` uses `requestedExecutionLevel level="asInvoker"` with `uiAccess="false"`. No admin rights requested. |
+| Logging risks | `DemoAuthenticationService` logs only `Demo verification completed.` No passcodes, step numbers, or match results. ViewModel logs only exit/restart messages. Log file is under `%LOCALAPPDATA%\\DualStageLogin\\logs\\app.log`. |
+| Network access | No network code in the app. No third-party packages in the app project. |
+| Dependencies | App: no NuGet packages. Test project: `Microsoft.NET.Test.Sdk`, `xunit`, `xunit.runner.visualstudio` only. |
+| Registry / system changes | None. No credential provider, service, driver, Winlogon or security policy changes. |
+| User data left untouched | The untracked local `docs.zip` was not deleted or modified; it is ignored by the updated `.gitignore`. |

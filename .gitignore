@@ -17,7 +17,28 @@ bin/
 obj/
 build/
 dist/
+artifacts/
 *.spec
+*.nupkg
+*.snupkg
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# .NET / Visual Studio user files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+x64/
+x86/
+logs/
+*.log
+
+# Local archives (do not commit local data dumps)
+*.zip
 
 # OS and editors
 Thumbs.db
