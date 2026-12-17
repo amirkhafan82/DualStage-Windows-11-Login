@@ -3,6 +3,10 @@
 **Status:** research only. No native code exists. No Windows setting was changed.
 **Target:** Windows 11 Home, Microsoft Account, x64.
 **Date:** December 2026.
+**Host update (Dec 17, 2026):** detailed host-specific findings are kept outside
+version control. See `docs/14-host-environment-investigation.md` for the sanitized
+summary. The
+Microsoft Account analysis below remains valid for an MSA target.
 
 ## Method and confidence labels
 

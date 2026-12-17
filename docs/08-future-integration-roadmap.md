@@ -70,6 +70,17 @@ never depends on custom code.
 | G5 | VM results are recorded against the Unverified list in `docs/11-authentication-architecture-comparison.md`, including crash/timeout behavior. |
 | G6 | Explicit approval is given before any change to the local machine; system providers, Windows Hello, the real Microsoft Account and all recovery assets stay untouched. |
 
+## Host environment follow-up (Phase 3, read-only)
+
+A read-only host inspection was completed. Detailed host-specific results are kept
+outside version control. The architecture uses these generic conclusions: the
+sign-in target may be a local account rather than a Microsoft Account; Windows
+Hello may be unconfigured; disk encryption and recovery readiness must be verified
+before any future native experiment; and no project Credential Provider is
+registered. See `docs/14-host-environment-investigation.md`. The NO-GO for the
+original architecture is unchanged; Option D remains the closest safe path.
+
+
 ## Phase 4 — Native work (blocked for the original architecture)
 
 The original custom two-stage sign-in with MSA is **NO-GO**. Do not build or deploy a

@@ -4,6 +4,9 @@
 setting was changed.
 **Target:** Windows 11 Home, Microsoft Account (MSA), x64.
 **Date:** December 2026.
+**Host update (Dec 17, 2026):** detailed host-specific findings are kept outside
+version control. See `docs/14-host-environment-investigation.md` for the sanitized
+summary.
 
 ## Requirement under review
 

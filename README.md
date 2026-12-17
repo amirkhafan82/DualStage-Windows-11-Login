@@ -12,10 +12,14 @@ authentication is **not** implemented.
 
 - Threat model, risk matrix and architecture comparison are complete.
 - Disposable Windows 11 Home VM lab plan and independent recovery plan are written.
+- Read-only host inspection is summarized in generic terms in
+  `docs/14-host-environment-investigation.md`. Detailed host data is kept outside
+  version control.
 - **Decision for the original architecture: NO-GO.** A hidden mandatory two-step
-  gate inside genuine Windows sign-in with a Microsoft Account on Windows 11 Home
-  cannot be built with officially supported APIs while keeping the MSA, Windows
-  Hello and recovery intact. See `docs/11-authentication-architecture-comparison.md`.
+  gate inside genuine Windows sign-in cannot be built with officially supported
+  APIs while keeping native sign-in, Windows Hello and recovery intact, and while
+  forbidding custom code from handling the real password or disabling/wrapping
+  system providers. See `docs/11-authentication-architecture-comparison.md`.
 - The hidden two-passcode flow remains a visual prototype only. Both passcodes are
   knowledge-based secrets; this is not MFA.
 - No native Credential Provider was built or registered. No VM was created yet.
@@ -74,3 +78,4 @@ Full instructions: `docs/06-build-and-run.md`.
 | [11 — Architecture comparison](docs/11-authentication-architecture-comparison.md) | Critical questions A–H and Options A–D |
 | [12 — VM testing environment](docs/12-vm-testing-environment.md) | Disposable Windows 11 Home VM lab plan |
 | [13 — Recovery architecture](docs/13-recovery-architecture.md) | Independent recovery procedures and drills |
+| [14 — Host environment investigation](docs/14-host-environment-investigation.md) | Sanitized summary of generic host findings |

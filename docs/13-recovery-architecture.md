@@ -3,6 +3,9 @@
 **Status:** design only. Nothing in this plan has been executed on the physical
 laptop. No provider was registered.
 **Target:** Windows 11 Home, Microsoft Account, x64.
+**Host update (Dec 17, 2026):** detailed host-specific findings are kept outside
+version control. See `docs/14-host-environment-investigation.md` for the sanitized
+summary.
 **Related documents:** `docs/09-native-integration-feasibility.md`,
 `docs/10-threat-model.md`, `docs/12-vm-testing-environment.md`.
 
