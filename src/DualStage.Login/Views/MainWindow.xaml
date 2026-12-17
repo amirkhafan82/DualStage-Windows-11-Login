@@ -1,7 +1,7 @@
 <Window x:Class="DualStage.Login.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DualStage Windows 11 Login (Prototype)"
+        Title="Windows 11 Sign-In (Prototype)"
         WindowStyle="None"
         ResizeMode="NoResize"
         WindowStartupLocation="Manual"
@@ -164,7 +164,7 @@
                         <TextBlock Text="Demonstration complete"
                                    Style="{StaticResource TitleTextStyle}"
                                    Margin="0,18,0,0" />
-                        <TextBlock Text="You entered both demo passcodes."
+                        <TextBlock Text="You completed the sign-in demonstration."
                                    Style="{StaticResource SecondaryTextStyle}"
                                    Margin="0,8,0,0" />
 

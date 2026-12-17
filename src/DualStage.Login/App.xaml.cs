@@ -45,14 +45,14 @@ public partial class App : Application
             MainWindow = window;
             window.Show();
 
-            log.Info("DualStage Login prototype started (standalone visual prototype).");
+            log.Info("Prototype started (standalone visual prototype).");
         }
         catch (Exception ex)
         {
             log.Error("Startup failed.", ex);
             MessageBox.Show(
-                "The DualStage Login prototype could not start.\n\nNo Windows setting was changed. See the log in %LOCALAPPDATA%\\DualStageLogin\\logs for details.",
-                "DualStage Windows 11 Login (Prototype)",
+                "The prototype could not start.\n\nNo Windows setting was changed. See the log in %LOCALAPPDATA%\\DualStageLogin\\logs for details.",
+                "Windows 11 Sign-In (Prototype)",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             Shutdown(1);
@@ -84,7 +84,7 @@ public partial class App : Application
         {
             MessageBox.Show(
                 "Something went wrong. The prototype will close safely.\n\nNo Windows setting was changed.",
-                "DualStage Windows 11 Login (Prototype)",
+                "Windows 11 Sign-In (Prototype)",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }

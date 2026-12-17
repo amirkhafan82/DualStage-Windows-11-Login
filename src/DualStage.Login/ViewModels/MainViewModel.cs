@@ -16,7 +16,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public const string EmptyPasscodeMessage = "Enter your passcode.";
     public const string Stage1ErrorMessage = "Incorrect password, but you're getting close!";
     public const string Stage2ErrorMessage = "Incorrect password. Please check the second passcode and try again.";
-    public const string SuccessMessage = "Demonstration complete. You entered both demo passcodes. Windows was not authenticated or unlocked.";
+    public const string SuccessMessage = "Demonstration complete. You completed the sign-in demonstration. Windows was not authenticated or unlocked.";
 
     private static readonly CultureInfo UiCulture = CultureInfo.GetCultureInfo("en-US");
 
