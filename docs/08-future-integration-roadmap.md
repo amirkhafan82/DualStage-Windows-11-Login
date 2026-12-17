@@ -1,44 +1,55 @@
-# 08 — Future Integration Roadmap (Not Implemented in Phase 1)
+# 08 — Future Integration Roadmap
 
-Phase 1 is a standalone visual prototype. It does **not** authenticate or unlock
-Windows. The notes below are research topics for a later, separately approved phase.
+The current repository is a standalone visual prototype. It does **not** authenticate
+or unlock Windows. The notes below are for a later, separately approved phase.
 
-## Phase 2 — Research and feasibility (no code on the real sign-in path)
+## Phase 1 — Standalone prototype (done)
 
-Investigate, without changing the machine:
+- WPF / .NET 10 visual sign-in screen, demo passcodes, MVVM services, exit shortcuts.
 
-1. **Windows 11 Home compatibility** — confirm which credential provider and
-   sign-in extensibility interfaces are usable on Home edition.
-2. **Microsoft Account authentication** — understand how the MSA provider works and
-   whether a custom provider can wrap it or must coexist with it.
-3. **Windows Hello compatibility** — how Hello (PIN, biometrics) interacts with a
-   custom provider and how it can remain available.
-4. **Windows Credential Provider interfaces** — `ICredentialProvider`,
-   `ICredentialProviderCredential`, `ICredentialProviderSetUserArray`, serialization
-   and logon UI behavior.
-5. **LSA authentication requirements** — package registration, trust, and
-   `LsaLogonUser` requirements for a real logon package.
-6. **Alternative sign-in providers** — supported extension points versus unsupported
-   hooks; prefer documented, supported APIs.
-7. **Secure recovery architecture** — a tested, offline recovery path (for example a
-   second admin account plus WinRE) before any change to the sign-in screen.
+## Phase 2 — Hidden flow refactor + feasibility research (done, research only)
 
-## Phase 3 — Design review and threat model
+Done in code and docs:
 
-- Decide whether "second passcode" is a wrapper that calls the real Windows
-  credential after stage 1, or a separate factor. Never store real Windows passwords.
+1. Presentation state (`UiState`) separated from internal authentication state.
+2. All step indicators, step labels and step-specific error messages removed.
+3. One generic error message for every failed verification.
+4. Logs no longer contain step numbers or match results.
+5. Automated xUnit tests for the hidden flow and UI identity.
+6. Native integration feasibility research written in
+   `docs/09-native-integration-feasibility.md`.
+
+No Windows sign-in component, registry key, service, driver or Credential Provider was
+registered or changed.
+
+## Phase 3 — Design review and threat model (not started)
+
+- Read `docs/09-native-integration-feasibility.md` first.
+- Decide what "two-step" should mean on a real machine. Open questions:
+  - Is it a custom Credential Provider tile that runs a second demo check and then
+    requires the real Microsoft Account password through a supported path?
+  - Does any documented, supported API allow that without handling the real password
+    inside third-party code? This is **not proven**.
 - Threat model: lockout risk, offline access, tampering, recovery, updates.
-- Test plan on a disposable VM or spare machine first — never first on the only
-  laptop with the user's account.
+- Build and test only on a disposable Windows 11 Home VM with a snapshot. Never first
+  on the only laptop with the user's Microsoft Account.
+- Prepare a recovery plan (second admin account, WinRE access, BitLocker recovery key)
+  and verify it before any test.
 
 ## Phase 4 — Implementation only after explicit approval
 
-- Native C++ Credential Provider using the Windows SDK, built in a separate project.
-- No changes to existing providers, no disabling of Windows Hello or MSA.
+- Native C++ Credential Provider using the Windows SDK, in a separate project.
+- Add a provider tile; never disable or replace existing system providers.
+- Keep the Microsoft Account password provider and Windows Hello active.
+- Never store the real Microsoft Account password.
 - Signed binaries, staged rollout, and a documented recovery procedure.
+- Re-test after each Windows update.
 
 ## Hard rules carried forward
 
 - Never sacrifice access to the original Windows account.
-- Never implement an unsupported authentication bypass.
-- Never claim the Phase 1 prototype can log in to Windows.
+- Never disable existing credential providers or Windows Hello.
+- Never modify Winlogon, system files, BitLocker, Secure Boot or sign-in policies
+  without a separate, explicit approval and a tested recovery path.
+- Never implement an unsupported authentication bypass or a hidden backdoor.
+- Never claim the prototype can log in to Windows.
