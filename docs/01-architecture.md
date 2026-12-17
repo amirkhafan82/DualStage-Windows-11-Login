@@ -59,7 +59,7 @@ DualStage Windows 11 Login/
 │     ├─ App.xaml(.cs)                Composition root, exception handling
 │     ├─ app.manifest                 Per-monitor DPI awareness, x64
 │     └─ appsettings.json             Demo credentials and UI options
-└─ DualStage.Login.sln
+└─ DualStage.Login.slnx             Solution (Visual Studio / dotnet CLI)
 ```
 
 ## Separation rules

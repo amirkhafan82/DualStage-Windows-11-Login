@@ -1,0 +1,296 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using DualStage.Login.Models;
+using DualStage.Login.Services;
+using DualStage.Login.ViewModels;
+
+namespace DualStage.Login.Views;
+
+/// <summary>
+/// View layer: binds to <see cref="MainViewModel"/>, wires input events, exit shortcuts,
+/// monitor placement and visual transitions. Authentication logic is not handled here.
+/// </summary>
+public partial class MainWindow : Window
+{
+    private readonly MainViewModel _vm;
+    private readonly IShortcutService _shortcuts;
+    private readonly IMonitorService _monitor;
+    private readonly ILogService _log;
+    private bool _syncingPasscode;
+
+    public MainWindow(MainViewModel vm, IShortcutService shortcuts, IMonitorService monitor, ILogService log)
+    {
+        InitializeComponent();
+
+        _vm = vm;
+        _shortcuts = shortcuts;
+        _monitor = monitor;
+        _log = log;
+
+        DataContext = vm;
+
+        vm.ExitRequested += OnExitRequested;
+        vm.PropertyChanged += OnViewModelPropertyChanged;
+        _shortcuts.ExitRequested += OnExitRequested;
+
+        Closing += OnWindowClosing;
+        Closed += OnWindowClosed;
+    }
+
+    private void OnExitRequested(object? sender, EventArgs e)
+    {
+        if (IsVisible)
+        {
+            Close();
+        }
+    }
+
+    private void Window_SourceInitialized(object? sender, EventArgs e)
+    {
+        try
+        {
+            IntPtr handle = new WindowInteropHelper(this).Handle;
+
+            MonitorBounds bounds = _monitor.GetBoundsForCursorMonitor();
+            WindowPlacementService.PlaceOnBounds(this, bounds);
+
+            _shortcuts.Attach(handle);
+        }
+        catch (Exception ex)
+        {
+            _log.Error("Window initialization failed.", ex);
+        }
+    }
+
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        SyncPasswordBoxFromViewModel();
+        FocusPasscodeInput();
+    }
+
+    private void Window_Activated(object? sender, EventArgs e)
+    {
+        UpdateCapsLock();
+    }
+
+    private void Window_PreviewKeyUp(object sender, KeyEventArgs e)
+    {
+        UpdateCapsLock();
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        UpdateCapsLock();
+
+        if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            _vm.RequestExit();
+            return;
+        }
+
+        if (e.Key == Key.Enter && _vm.IsEntryVisible)
+        {
+            // Keep Enter working normally on buttons and the reveal toggle.
+            IInputElement? focused = Keyboard.FocusedElement;
+            if (focused is not ButtonBase)
+            {
+                e.Handled = true;
+                if (_vm.SubmitCommand.CanExecute(null))
+                {
+                    _vm.SubmitCommand.Execute(null);
+                }
+            }
+        }
+    }
+
+    private void UpdateCapsLock()
+    {
+        try
+        {
+            _vm.CapsLockOn = Keyboard.IsKeyDown(Key.CapsLock);
+        }
+        catch
+        {
+            // Ignore: Caps Lock indicator is optional.
+        }
+    }
+
+    private void PasscodeBox_PasswordChanged(object sender, RoutedEventArgs e)
+    {
+        if (_syncingPasscode)
+        {
+            return;
+        }
+
+        _vm.Passcode = PasscodeBox.Password;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(MainViewModel.Passcode):
+                SyncPasswordBoxFromViewModel();
+                break;
+
+            case nameof(MainViewModel.IsPasscodeRevealed):
+                SyncPasswordBoxFromViewModel();
+                FocusPasscodeInput();
+                break;
+
+            case nameof(MainViewModel.State):
+                OnStateChanged();
+                break;
+
+            case nameof(MainViewModel.ErrorMessage):
+                AnimateError();
+                break;
+        }
+    }
+
+    private void SyncPasswordBoxFromViewModel()
+    {
+        if (PasscodeBox.Password == _vm.Passcode)
+        {
+            return;
+        }
+
+        _syncingPasscode = true;
+        try
+        {
+            PasscodeBox.Password = _vm.Passcode;
+        }
+        finally
+        {
+            _syncingPasscode = false;
+        }
+    }
+
+    private void OnStateChanged()
+    {
+        LoginState state = _vm.State;
+
+        switch (state)
+        {
+            case LoginState.Stage1:
+            case LoginState.Stage2:
+                PlayStageEnter();
+                FocusPasscodeInput();
+                break;
+
+            case LoginState.Stage1Error:
+            case LoginState.Stage2Error:
+                PlayShake();
+                FocusPasscodeInput();
+                break;
+
+            case LoginState.Success:
+                PlaySuccess();
+                break;
+        }
+    }
+
+    private void FocusPasscodeInput()
+    {
+        Dispatcher.BeginInvoke(
+            DispatcherPriority.Input,
+            new Action(() =>
+            {
+                if (!_vm.IsInputEnabled)
+                {
+                    return;
+                }
+
+                if (_vm.IsPasscodeRevealed)
+                {
+                    PasscodeText.Focus();
+                    PasscodeText.CaretIndex = PasscodeText.Text.Length;
+                }
+                else
+                {
+                    PasscodeBox.Focus();
+                }
+            }));
+    }
+
+    private void PlayStageEnter()
+    {
+        StageContent.Opacity = 0;
+        StageSlide.Y = 14;
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var duration = new Duration(TimeSpan.FromMilliseconds(260));
+
+        StageContent.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+        StageSlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, duration) { EasingFunction = ease });
+    }
+
+    private void PlayShake()
+    {
+        var animation = new DoubleAnimationUsingKeyFrames
+        {
+            Duration = new Duration(TimeSpan.FromMilliseconds(340)),
+        };
+        animation.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0.00)));
+        animation.KeyFrames.Add(new EasingDoubleKeyFrame(-9, KeyTime.FromPercent(0.14), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
+        animation.KeyFrames.Add(new EasingDoubleKeyFrame(9, KeyTime.FromPercent(0.32), new QuadraticEase { EasingMode = EasingMode.EaseInOut }));
+        animation.KeyFrames.Add(new EasingDoubleKeyFrame(-6, KeyTime.FromPercent(0.50), new QuadraticEase { EasingMode = EasingMode.EaseInOut }));
+        animation.KeyFrames.Add(new EasingDoubleKeyFrame(4, KeyTime.FromPercent(0.68), new QuadraticEase { EasingMode = EasingMode.EaseInOut }));
+        animation.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(0.86), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
+        FieldShake.BeginAnimation(TranslateTransform.XProperty, animation);
+    }
+
+    private void AnimateError()
+    {
+        if (!_vm.IsErrorVisible)
+        {
+            ErrorText.Opacity = 0;
+            return;
+        }
+
+        ErrorText.BeginAnimation(
+            OpacityProperty,
+            new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(160)))
+            {
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
+            });
+    }
+
+    private void PlaySuccess()
+    {
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        SuccessContent.BeginAnimation(
+            OpacityProperty,
+            new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(320))) { EasingFunction = ease });
+
+        var scaleAnimation = new DoubleAnimation(0.7, 1, new Duration(TimeSpan.FromMilliseconds(380)))
+        {
+            EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 },
+        };
+        SuccessScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnimation);
+        SuccessScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnimation);
+    }
+
+    private void OnWindowClosing(object? sender, CancelEventArgs e)
+    {
+        // Clear both passcode buffers before the window closes (Esc, Alt+F4, hotkey, command).
+        _vm.PrepareExit();
+        _shortcuts.Dispose();
+    }
+
+    private void OnWindowClosed(object? sender, EventArgs e)
+    {
+        _vm.ExitRequested -= OnExitRequested;
+        _vm.PropertyChanged -= OnViewModelPropertyChanged;
+        _shortcuts.ExitRequested -= OnExitRequested;
+        _vm.Dispose();
+    }
+}

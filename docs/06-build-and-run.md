@@ -19,7 +19,11 @@ If `dotnet` is not on PATH after a user-local SDK install, use:
 
 ```powershell
 $env:PATH = "$env:USERPROFILE\.dotnet;$env:PATH"
+$env:DOTNET_ROOT = "$env:USERPROFILE\.dotnet"
 ```
+
+The `DOTNET_ROOT` line is needed only to start the built `.exe` directly. `dotnet run`
+works with the `PATH` line alone.
 
 ## Run
 
@@ -35,7 +39,7 @@ src\DualStage.Login\bin\Release\net10.0-windows\win-x64\DualStage.Login.exe
 
 ## Visual Studio
 
-1. Open `DualStage.Login.sln`.
+1. Open `DualStage.Login.slnx` (needs a Visual Studio version that supports `.slnx` and .NET 10).
 2. Set `DualStage.Login` as the startup project.
 3. Select `Release` and `x64`.
 4. Press F5.
