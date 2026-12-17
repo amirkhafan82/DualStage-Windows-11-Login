@@ -84,7 +84,7 @@ A Windows 11-inspired abstract bloom image (`Assets/Wallpaper.jpg`), stretched w
 | --- | --- |
 | Empty passcode | `Enter your passcode.` |
 | Any failed verification (first or second internal step) | `Incorrect password. Please try again.` |
-| Completed (after the second internal step succeeds) | Success demonstration screen: `Demonstration complete`, `You completed the sign-in demonstration.`, and the warning that Windows was not authenticated or unlocked. |
+| Completed (after the second internal step succeeds) | Short check mark and `Welcome`, then the window closes automatically after about 0.9 seconds. |
 | Unexpected internal error | `Something went wrong. Please try again.` |
 
 The old message `Incorrect password, but you're getting close!` was removed.
@@ -101,13 +101,21 @@ The old message `Incorrect password, but you're getting close!` was removed.
 
 ## States shown in the window
 
-1. **Ready** — passcode entry. Used while the app waits for the first internal step and
+1. **Welcome** — click-to-enter screen. Shows the account name and a **Sign in**
+   button. No passcode field yet. Clicking **Sign in** (or pressing Enter) opens
+   the passcode entry.
+2. **Ready** — passcode entry. Used while the app waits for the first internal step and
    while it waits for the second internal step. Looks the same.
-2. **Checking** — input disabled, button shows `Checking…`. Looks the same for both steps.
-3. **Error** — shake plus the generic message. Looks the same for both steps.
-4. **Completed** — success demonstration screen with the note that Windows was not
-   unlocked. Only shown after the second internal step succeeds.
-5. **Fatal error** — a safe message box if startup fails.
+3. **Checking** — input disabled, button shows `Checking…`. Looks the same for both steps.
+4. **Error** — shake plus the generic message. Looks the same for both steps.
+5. **Completed** — a short check mark fades in, then the fullscreen window fades out
+   and closes automatically. The normal desktop is visible. Only shown after the
+   second internal step succeeds.
+6. **Fatal error** — a safe message box if startup fails.
+
+The window is borderless, topmost, not in the taskbar, and covers the full monitor
+that contains the mouse cursor (including the taskbar area). The footer text is
+`Visual gate only — Windows authentication is unchanged`.
 
 ## Accessibility and input
 

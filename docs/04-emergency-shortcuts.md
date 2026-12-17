@@ -25,11 +25,11 @@ It does not:
 
 ## Scope limitation (important)
 
-These shortcuts work only while the prototype is running **after** you sign in to
-Windows, as a normal desktop application. They are not pre-logon shortcuts and are not
-guaranteed recovery keys in a Windows sign-in or Credential Provider scenario. If a
-future phase ever touches the real sign-in screen, a separate, approved recovery plan
-is required before any test.
+These shortcuts work only while the gate is running **after** you sign in to
+Windows, as a normal desktop application. They are application-level controls only.
+They do not intercept `Ctrl + Alt + Del` or other Windows secure sequences. They are
+not pre-logon shortcuts. If the app ends or crashes, Explorer and the desktop are not
+affected because the app never stops, suspends or replaces Explorer.
 
 If `Ctrl + Alt + F12` is already owned by another app, registration fails with a Win32
 error (for example 1409). The app logs the failure and keeps working with ESC and Alt+F4.

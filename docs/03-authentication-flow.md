@@ -20,10 +20,11 @@ The flow has two internal verification steps. The user sees one sign-in screen.
 
 | UiState | Mapped from internal state | Visible result |
 | --- | --- | --- |
-| `Ready` | `AwaitingFirstVerification`, `AwaitingSecondVerification` | Same entry screen |
+| `Welcome` | `AwaitingFirstVerification` before the Sign in click | Click-to-enter screen with **Sign in** button |
+| `Ready` | `AwaitingFirstVerification` after click, `AwaitingSecondVerification` | Same entry screen |
 | `Checking` | `VerifyingFirst`, `VerifyingSecond` | Same disabled input + `Checking…` |
 | `Error` | `Failed` | Same shake + generic error |
-| `Completed` | `Authenticated` | Success demonstration screen |
+| `Completed` | `Authenticated` | Short check mark, then the window fades out and closes automatically |
 
 `MainViewModel` never exposes `AuthenticationState`, `LoginStage` or step numbers.
 The view binds only to `UiState` and presentation properties.
@@ -72,12 +73,13 @@ Notes:
 
 | From (UiState) | Event | To (UiState) |
 | --- | --- | --- |
+| Welcome | Click **Sign in** (or press Enter) | Ready |
 | Ready | Submit non-empty passcode (any step) | Checking |
 | Checking | Passcode correct (step 1 or 2) | Ready (or Completed if step 2) |
 | Checking | Passcode wrong (step 1 or 2) | Error |
 | Error | User edits input | Ready |
 | Checking / Ready / Error | Exit shortcut or button | hidden (window closes) |
-| Completed | "Restart demo" | Ready |
+| Completed | Short timer, fade-out | Window closes; desktop is visible |
 
 Visible messages never differ by step:
 

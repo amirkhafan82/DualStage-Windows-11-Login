@@ -87,6 +87,21 @@ Windows image and must not be redistributed.
 
 See `docs/04-emergency-shortcuts.md` for scope limits.
 
+## Startup shortcut (later approval only)
+
+The app is **not** added to Startup automatically. The optional per-user Startup
+shortcut is created and removed with the scripts in `scripts/`. Both are dry runs
+unless `-Apply` is given:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Install-Startup.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Install-Startup.ps1 -Apply
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Uninstall-Startup.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Uninstall-Startup.ps1 -Apply
+```
+
+See `docs/23-post-logon-gate-implementation.md` for details.
+
 ## Notes
 
 - The app runs as a normal desktop program. It does not install a service, driver,

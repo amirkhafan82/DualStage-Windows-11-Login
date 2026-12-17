@@ -26,8 +26,25 @@ The test project covers:
 | 9 | Emergency shortcut path | `EmergencyExitCommand_RaisesExitRequest_ClearsFields_AndStopsInput`, `HotkeyService_DisposeWithoutAttach_IsSafe` |
 | 10 | No step information in UI or logs | `NoInternalStageInformation_LeaksIntoMessagesOrLogs`, `ViewModel_PublicSurface_ExposesNoInternalAuthenticationState` |
 | 11 | Same visible UI for both internal steps | `WaitingForFirstAndSecondVerification_LookIdentical`, `FailureAfterFirstAndSecondVerification_LookIdentical`, `VerifyingFirstAndSecond_LookIdentical`, `CompletedScreen_IsOnlyShownAfterSecondVerification` |
+| 12 | Click-to-enter welcome and auto-close | `Phase7GateTests`: `Startup_ShowsClickToEnterWelcomeScreen_NotThePasscodeField`, `ClickToEnter_OpensThePasscodeField`, `ClickToEnter_IsIgnoredAfterEntryIsOpen`, `CorrectFlow_RaisesCompletionRequestedOnce_AndHidesEntry` |
+| 13 | Startup failure and config fallback | `Phase7GateTests`: `StartupFailure_IsLogged_AndDoesNotThrow`, `StartupSuccess_ReturnsTheCreatedValue`, `ConfigurationLoader_*` |
+| 14 | Fullscreen startup setup | `WpfFullscreenTests`: `MainWindow_StartsAsBorderlessTopmostFullscreen_WithWelcomeActionAvailable`, `FullscreenPlacement_CoversWholeMonitor_IncludingTaskbarAreaAndNegativeOrigin` |
+| 15 | Recovery after forced termination | `Phase7GateTests`: `ForcedTermination_LeavesNoResidualState_AndNewSessionStartsAtWelcome` |
 
 All tests must pass before a release commit.
+
+## Manual: post-logon gate (Phase 7)
+
+- [ ] App starts in a fullscreen borderless topmost window on the cursor monitor.
+- [ ] Welcome screen shows the account name and focused **Sign in** button.
+- [ ] Click **Sign in**. The passcode field appears with focus.
+- [ ] Wrong passcode shows the generic message; editing clears it and stays on entry.
+- [ ] Correct X and then Y show the check mark, fade, and close automatically.
+- [ ] After close, the desktop and Explorer are normal.
+- [ ] `Esc`, `Alt + F4`, **Exit** and `Ctrl + Alt + F12` close the app safely.
+- [ ] `Ctrl + Alt + Del` and Task Manager still work while the gate is open.
+- [ ] Ending the app from Task Manager leaves Explorer and the desktop unchanged.
+- [ ] Startup shortcut scripts run as dry run only; `-Apply` is not used without approval.
 
 ## Manual: startup and window
 
