@@ -20,15 +20,17 @@ public sealed class ConfigurationLoader
     };
 
     private readonly ILogService _log;
+    private readonly string _baseDirectory;
 
-    public ConfigurationLoader(ILogService log)
+    public ConfigurationLoader(ILogService log, string? baseDirectory = null)
     {
         _log = log;
+        _baseDirectory = baseDirectory ?? AppContext.BaseDirectory;
     }
 
     public AppOptions Load()
     {
-        string path = Path.Combine(AppContext.BaseDirectory, FileName);
+        string path = Path.Combine(_baseDirectory, FileName);
 
         AppOptions options;
         try
