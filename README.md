@@ -1,3 +1,3 @@
-# Dual Security Windows
+# DualStage Windows 11 Login
 
-A Python project for Windows security. Work in progress.
+A Python project for a two-stage Windows 11 login. Work in progress.
