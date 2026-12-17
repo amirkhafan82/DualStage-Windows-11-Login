@@ -8,13 +8,17 @@ WPF desktop app. It does **not** authenticate Windows, does **not** unlock the
 desktop, and does **not** change any Windows security setting. Native Windows
 authentication is **not** implemented.
 
-## Current phase (Phase 2)
+## Current phase (Phase 3 — research and documentation only)
 
-- The two internal passcodes are invisible in the UI: one consistent sign-in screen,
-  one generic error message, no step labels, no step transitions.
-- Presentation state (`UiState`) is separate from the internal authentication state.
-- Automated xUnit tests cover the hidden flow and UI consistency.
-- Windows native integration research is documented, not implemented.
+- Threat model, risk matrix and architecture comparison are complete.
+- Disposable Windows 11 Home VM lab plan and independent recovery plan are written.
+- **Decision for the original architecture: NO-GO.** A hidden mandatory two-step
+  gate inside genuine Windows sign-in with a Microsoft Account on Windows 11 Home
+  cannot be built with officially supported APIs while keeping the MSA, Windows
+  Hello and recovery intact. See `docs/11-authentication-architecture-comparison.md`.
+- The hidden two-passcode flow remains a visual prototype only. Both passcodes are
+  knowledge-based secrets; this is not MFA.
+- No native Credential Provider was built or registered. No VM was created yet.
 
 ## Stack
 
@@ -64,5 +68,9 @@ Full instructions: `docs/06-build-and-run.md`.
 | [05 — Error handling](docs/05-error-handling.md) | Error layers and no-secret rule |
 | [06 — Build and run](docs/06-build-and-run.md) | Requirements, commands, demo credentials |
 | [07 — Testing checklist](docs/07-testing-checklist.md) | Automated and manual test list |
-| [08 — Future integration roadmap](docs/08-future-integration-roadmap.md) | Later Credential Provider roadmap (not implemented) |
-| [09 — Native integration feasibility](docs/09-native-integration-feasibility.md) | Windows 11 Home / Microsoft Account research report |
+| [08 — Future integration roadmap](docs/08-future-integration-roadmap.md) | Phases, decision gates, NO-GO outcome |
+| [09 — Native integration feasibility](docs/09-native-integration-feasibility.md) | Windows 11 Home / Microsoft Account research report and repository audit |
+| [10 — Threat model](docs/10-threat-model.md) | STRIDE threats and risk assessment matrix |
+| [11 — Architecture comparison](docs/11-authentication-architecture-comparison.md) | Critical questions A–H and Options A–D |
+| [12 — VM testing environment](docs/12-vm-testing-environment.md) | Disposable Windows 11 Home VM lab plan |
+| [13 — Recovery architecture](docs/13-recovery-architecture.md) | Independent recovery procedures and drills |

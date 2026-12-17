@@ -231,3 +231,64 @@ Reviewed during Phase 3 (research and documentation only; no code behavior chang
 | Dependencies | App: no NuGet packages. Test project: `Microsoft.NET.Test.Sdk`, `xunit`, `xunit.runner.visualstudio` only. |
 | Registry / system changes | None. No credential provider, service, driver, Winlogon or security policy changes. |
 | User data left untouched | The untracked local `docs.zip` was not deleted or modified; it is ignored by the updated `.gitignore`. |
+---
+
+## Phase 3 outcome — validation and decision (supersedes the Phase 3 plan above)
+
+Phase 3 research is complete. No native component was built or registered.
+
+**New documents:**
+
+- `docs/10-threat-model.md` — STRIDE threat model, 18 threats, likelihood/severity
+  scoring, 5×5 risk matrix and risk register.
+- `docs/11-authentication-architecture-comparison.md` — answers A–H to the critical
+  questions and comparison of Options A–D.
+- `docs/12-vm-testing-environment.md` — disposable Windows 11 Home VM lab plan and
+  mandatory pre-test checklist.
+- `docs/13-recovery-architecture.md` — independent recovery plan, scenario
+  procedures and drills.
+
+**Key validated findings:**
+
+- Custom Credential Provider interfaces are officially supported and multiple
+  providers can coexist. Microsoft strongly recommends keeping at least one system
+  provider for every user, and does not recommend wrapping system providers.
+- Credential providers are not enforcement mechanisms. LSA and authentication
+  packages enforce security. There is no documented public API for a custom tile to
+  wrap or call the Microsoft Account system provider, to submit a "passcode
+  verified" result to LSA, or to trigger Windows Hello/FIDO2 as a second step.
+- Windows Hello and passkeys/FIDO2 security keys are officially supported strong
+  alternatives, but they are alternatives, not a consecutive hidden second step.
+- Windows 11 Home does not include Hyper-V, so the VM lab must use a third-party
+  hypervisor (for example VirtualBox with TPM 2.0) or a Pro/Enterprise host.
+- Some Home-specific behavior remains **Unverified** and needs VM tests:
+  third-party provider loading on Home, LogonUI crash/hang behavior, exact MSA
+  offline sign-in window, and local-MSA lock-screen passkey/security key behavior.
+
+**Decision: NO-GO for the original architecture.** A hidden, mandatory two-step
+sign-in that is part of genuine Windows sign-in with a Microsoft Account on Windows
+11 Home cannot be achieved with officially supported APIs while keeping the
+Microsoft Account, Windows Hello and recovery intact and while forbidding custom
+code from handling the real MSA password or disabling/wrapping system providers.
+
+**Closest secure alternative:** keep Windows sign-in native (MSA password + Windows
+Hello, optionally a Microsoft account passkey/security key), keep all recovery
+layers from `docs/13-recovery-architecture.md`, and keep the two-passcode experience
+as a clearly labelled standalone/user-mode UX demo (Option D) that does not claim
+to protect Windows. Any future VM experiment with an optional harmless test tile is
+a separate, explicitly approved research step, not a security feature.
+
+**Decision gates for any future native work (all required):**
+
+| Gate | Requirement |
+| --- | --- |
+| G1 | The user accepts the NO-GO for the original mandatory hidden gate and chooses the Option D path (or explicitly approves a research-only VM tile experiment). |
+| G2 | Disposable Windows 11 Home VM is built from official media with UEFI, Secure Boot, vTPM 2.0, test MSA and snapshots. |
+| G3 | All items in `docs/12-vm-testing-environment.md` section 10 are checked, including second admin, WinRE and BitLocker recovery drills. |
+| G4 | Any VM provider experiment uses only documented interfaces, adds an optional tile, never disables/wraps system providers or Windows Hello, never requests the real MSA password, and never makes network calls in LogonUI callbacks. |
+| G5 | Findings from the VM experiment are recorded against the Unverified items in `docs/11-authentication-architecture-comparison.md`, including crash/timeout behavior. |
+| G6 | Explicit approval is given before any change to the local machine; even then, system providers, recovery assets and the real Microsoft Account must remain untouched and protected. |
+
+**The local machine was not changed during Phase 3.** No provider DLL was built or
+registered, no Winlogon/registry/security setting was touched, and no VM was created
+yet.

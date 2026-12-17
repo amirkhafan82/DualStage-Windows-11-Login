@@ -22,28 +22,75 @@ Done in code and docs:
 No Windows sign-in component, registry key, service, driver or Credential Provider was
 registered or changed.
 
-## Phase 3 — Design review and threat model (not started)
+## Phase 3 — Threat model, architecture validation and VM lab preparation (done, research only)
 
-- Read `docs/09-native-integration-feasibility.md` first.
-- Decide what "two-step" should mean on a real machine. Open questions:
-  - Is it a custom Credential Provider tile that runs a second demo check and then
-    requires the real Microsoft Account password through a supported path?
-  - Does any documented, supported API allow that without handling the real password
-    inside third-party code? This is **not proven**.
-- Threat model: lockout risk, offline access, tampering, recovery, updates.
-- Build and test only on a disposable Windows 11 Home VM with a snapshot. Never first
-  on the only laptop with the user's Microsoft Account.
-- Prepare a recovery plan (second admin account, WinRE access, BitLocker recovery key)
-  and verify it before any test.
+Completed in documentation:
 
-## Phase 4 — Implementation only after explicit approval
+1. STRIDE threat model with 18 threats, likelihood/severity scoring and a 5×5 risk
+   matrix — `docs/10-threat-model.md`.
+2. Answers to critical questions A–H and comparison of Options A–D —
+   `docs/11-authentication-architecture-comparison.md`.
+3. Disposable Windows 11 Home x64 VM lab plan and pre-test checklist —
+   `docs/12-vm-testing-environment.md`.
+4. Independent recovery architecture, scenario procedures and drills —
+   `docs/13-recovery-architecture.md`.
+5. Repository security audit (tracked artifacts, ignore rules, permissions, logging,
+   dependencies) — in `docs/09-native-integration-feasibility.md` and `.gitignore`.
 
-- Native C++ Credential Provider using the Windows SDK, in a separate project.
-- Add a provider tile; never disable or replace existing system providers.
+**Decision: NO-GO for the original architecture.** A genuine Windows sign-in flow
+with a hidden mandatory two-step passcode gate on Windows 11 Home with a Microsoft
+Account is not achievable with officially supported APIs under the project rules
+(keep MSA, Windows Hello and recovery intact; never handle the real MSA password in
+custom code; never remove, disable or wrap system providers; both passcodes are
+knowledge-based secrets and are not MFA).
+
+**Closest secure alternative (recommended):** keep native Windows sign-in as the
+only real boundary — Microsoft Account password and Windows Hello, optionally a
+Microsoft account passkey or FIDO2 security key — and keep the hidden two-passcode
+experience as a clearly labelled standalone/user-mode UX demo (Option D). Recovery
+never depends on custom code.
+
+**Unverified items still open (need VM tests only):**
+
+- Windows 11 Home loading a third-party Credential Provider tile in logon/unlock.
+- LogonUI crash, hang or invalid-state behavior for a faulty provider.
+- Exact MSA offline sign-in behavior and time window on Windows 11 Home.
+- Local-MSA lock-screen sign-in/unlock with a passkey or FIDO2 security key.
+- Any Home-specific policy restriction on credential providers (policy CSP lists
+  Pro/Enterprise/Education/IoT Enterprise only; runtime effect unverified).
+
+**Decision gates before any future native work (all required):**
+
+| Gate | Requirement |
+| --- | --- |
+| G1 | The user accepts the NO-GO and chooses the Option D path, or explicitly approves a research-only VM tile experiment. |
+| G2 | Disposable Windows 11 Home VM (official media, UEFI, Secure Boot, vTPM 2.0, test MSA, snapshots). Hyper-V is unavailable on a Home host; use a third-party hypervisor. |
+| G3 | Every item in `docs/12-vm-testing-environment.md` section 10 is checked, including tested second admin account, WinRE access and BitLocker/device encryption recovery key. |
+| G4 | Any VM experiment adds only an optional harmless tile; uses documented interfaces only; never disables/wraps system providers or Windows Hello; never collects the real MSA password; no network calls in LogonUI callbacks. |
+| G5 | VM results are recorded against the Unverified list in `docs/11-authentication-architecture-comparison.md`, including crash/timeout behavior. |
+| G6 | Explicit approval is given before any change to the local machine; system providers, Windows Hello, the real Microsoft Account and all recovery assets stay untouched. |
+
+## Phase 4 — Native work (blocked for the original architecture)
+
+The original custom two-stage sign-in with MSA is **NO-GO**. Do not build or deploy a
+custom Credential Provider that claims to enforce it or that collects the real
+Microsoft Account password.
+
+If the user chooses the Option D path, the permitted follow-up is UX/prototype work
+only: keep the two-passcode screen as an optional user-mode gate, clearly labelled
+as not a Windows security boundary, and rely on native Windows Hello/passkey/strong
+account protections for real security.
+
+If the user later approves a research-only VM tile experiment:
+
+- Native C++ Credential Provider built from the Windows SDK in a separate project.
+- Add an optional tile only; never disable or replace existing system providers.
 - Keep the Microsoft Account password provider and Windows Hello active.
-- Never store the real Microsoft Account password.
+- Never store or request the real Microsoft Account password.
+- Use only documented interfaces, no wrapping/hooking, no blocking network calls in
+  LogonUI callbacks.
 - Signed binaries, staged rollout, and a documented recovery procedure.
-- Re-test after each Windows update.
+- Re-test after each Windows update on a disposable VM.
 
 ## Hard rules carried forward
 
@@ -53,3 +100,6 @@ registered or changed.
   without a separate, explicit approval and a tested recovery path.
 - Never implement an unsupported authentication bypass or a hidden backdoor.
 - Never claim the prototype can log in to Windows.
+- Never describe the hidden two-passcode flow as MFA or as cryptographically secure.
+- Never store, copy or verify the real Microsoft Account password in custom code.
+- Recovery must never depend on the custom application.
