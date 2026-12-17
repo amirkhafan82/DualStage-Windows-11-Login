@@ -11,8 +11,8 @@
 
 ## What "exit" does
 
-1. Sets state to `Exiting`.
-2. Clears both passcode strings and the input buffer in memory.
+1. Moves the internal authentication engine to `Exiting` and hides the entry area.
+2. Clears the passcode string and the input buffer in memory, resets the reveal toggle.
 3. Cancels any pending verification.
 4. Closes the prototype window and ends the process.
 
@@ -31,10 +31,12 @@ guaranteed recovery keys in a Windows sign-in or Credential Provider scenario. I
 future phase ever touches the real sign-in screen, a separate, approved recovery plan
 is required before any test.
 
+If `Ctrl + Alt + F12` is already owned by another app, registration fails with a Win32
+error (for example 1409). The app logs the failure and keeps working with ESC and Alt+F4.
+
 ## Implementation notes
 
 - `HotkeyService` registers hotkey id `0x4453` with modifier `MOD_CONTROL | MOD_ALT`
   and virtual key `VK_F12` on the window handle, and unregisters it on dispose.
-- If registration fails (for example another app owns the hotkey), the app still
-  works and logs the failure; ESC and Alt+F4 remain available.
 - Key handling in the window uses `PreviewKeyDown` so ESC is caught before controls.
+- Exit is allowed from every internal state, including during verification.

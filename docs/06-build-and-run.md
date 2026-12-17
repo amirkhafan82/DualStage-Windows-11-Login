@@ -5,7 +5,8 @@
 - Windows 11 x64
 - .NET 10 SDK (10.0.x) — Visual Studio 2026 with the ".NET desktop development"
   workload, or the standalone .NET 10 SDK.
-- No NuGet packages are needed.
+- The app has no NuGet packages. The test project uses xUnit packages from NuGet
+  (restored on first test run).
 
 ## Build (command line)
 
@@ -37,6 +38,14 @@ Or start the built executable:
 src\DualStage.Login\bin\Release\net10.0-windows\win-x64\DualStage.Login.exe
 ```
 
+## Tests
+
+Automated tests use demo passcodes only and never touch the real Windows sign-in screen.
+
+```powershell
+dotnet test tests/DualStage.Login.Tests/DualStage.Login.Tests.csproj -c Release
+```
+
 ## Visual Studio
 
 1. Open `DualStage.Login.slnx` (needs a Visual Studio version that supports `.slnx` and .NET 10).
@@ -46,13 +55,14 @@ src\DualStage.Login\bin\Release\net10.0-windows\win-x64\DualStage.Login.exe
 
 ## Demo credentials
 
-| Stage | Passcode |
+| Internal step | Passcode |
 | --- | --- |
-| Stage 1 | `Dual-1111` |
-| Stage 2 | `Stage-2222` |
+| First | `Dual-1111` |
+| Second | `Stage-2222` |
 
-Change them in `src/DualStage.Login/appsettings.json`. Wrong passcodes show the
-prototype error messages so the failure path can be tested.
+Change them in `src/DualStage.Login/appsettings.json`. Both wrong passcodes and the
+empty-password case show the same generic error message, so the failure path can be
+tested without knowing the internal step.
 
 ## Exit shortcuts
 

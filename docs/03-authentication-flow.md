@@ -1,83 +1,136 @@
-# 03 — Authentication State Flow
+# 03 — Authentication State Flow (Hidden Two-Step Design)
 
-## State diagram
+The flow has two internal verification steps. The user sees one sign-in screen.
+
+## Two separate state machines
+
+### Internal: `AuthenticationState` (in `AuthenticationEngine`)
+
+| State | Meaning |
+| --- | --- |
+| `AwaitingFirstVerification` | Waiting for the first demo passcode |
+| `VerifyingFirst` | Checking the first demo passcode |
+| `AwaitingSecondVerification` | First passcode was correct; waiting for the second |
+| `VerifyingSecond` | Checking the second demo passcode |
+| `Authenticated` | Both demo passcodes were correct |
+| `Failed` | The last attempt was wrong; the same step is waiting for a retry |
+| `Exiting` | The app is closing |
+
+### Presentation: `UiState` (in `MainViewModel`)
+
+| UiState | Mapped from internal state | Visible result |
+| --- | --- | --- |
+| `Ready` | `AwaitingFirstVerification`, `AwaitingSecondVerification` | Same entry screen |
+| `Checking` | `VerifyingFirst`, `VerifyingSecond` | Same disabled input + `Checking…` |
+| `Error` | `Failed` | Same shake + generic error |
+| `Completed` | `Authenticated` | Success demonstration screen |
+
+`MainViewModel` never exposes `AuthenticationState`, `LoginStage` or step numbers.
+The view binds only to `UiState` and presentation properties.
+
+## Internal state diagram
 
 ```
                  app starts
                      |
                      v
-              +--------------+
-              |   Stage1     |<-------------------+
-              +------+-------+                    |
-                     | submit passcode X          | "Try again" / clear
-                     v                            |
-              +--------------+  wrong X    +------+-------+
-              |  Verifying1  |------------>|  Stage1Error |
-              +------+-------+             +--------------+
+     +---------------------------------+
+     |  AwaitingFirstVerification      |<-----------+
+     +---------------+-----------------+            |
+                     | submit passcode X            | user edits field
+                     v                              | (AcknowledgeFailure)
+     +---------------------------------+   wrong    |
+     |  VerifyingFirst                 |----------->+---> Failed (step 1)
+     +---------------+-----------------+
                      | correct X
                      v
-              +--------------+
-              |   Stage2     |
-              +------+-------+
-                     | submit passcode Y
+     +---------------------------------+
+     |  AwaitingSecondVerification     |<-----------+
+     +---------------+-----------------+            |
+                     | submit passcode Y            | user edits field
+                     v                              | (AcknowledgeFailure)
+     +---------------------------------+   wrong    |
+     |  VerifyingSecond                |----------->+---> Failed (step 2)
+     +---------------+-----------------+
+                     | correct Y
                      v
-              +--------------+  wrong Y    +--------------+
-              |  Verifying2  |------------>|  Stage2Error |
-              +------+-------+             +--------------+
-                     | correct Y                  ^
-                     |                            | retry
-                     v                            |
-              +--------------+                    |
-              |   Success    |--------------------+  (only via Restart)
-              +--------------+
+     +---------------------------------+
+     |  Authenticated                  |  -- Restart --> AwaitingFirstVerification
+     +---------------------------------+
 ```
 
-Any state can go to **Exited**:
+Notes:
 
-- Ctrl+Alt+F12 (global hotkey)
-- ESC (while the prototype window has focus)
-- Alt+F4 (window close)
-- "Exit prototype" link on screen
+- A wrong first passcode keeps the engine on step 1. A wrong second passcode keeps it on
+  step 2. `Failed` remembers the active step internally.
+- A correct first passcode moves the engine to `AwaitingSecondVerification`. The UI stays
+  on the same `Ready` screen. There is no success text, no transition and no field change
+  other than clearing the input.
+- `Exiting` can be reached from any state.
 
-On exit the ViewModel clears both passcode buffers before the window closes.
+## UI-visible transition rules
 
-## Transition rules
-
-| From | Event | To |
+| From (UiState) | Event | To (UiState) |
 | --- | --- | --- |
-| Stage1 | Submit non-empty passcode, correct | Stage2 |
-| Stage1 | Submit non-empty passcode, wrong | Stage1Error |
-| Stage1Error | User edits input | Stage1 (message cleared) |
-| Stage2 | Submit non-empty passcode, correct | Success |
-| Stage2 | Submit non-empty passcode, wrong | Stage2Error |
-| Stage2Error | User edits input | Stage2 (message cleared) |
-| Success | "Restart demo" | Stage1 |
-| any | Exit shortcut | Exited |
+| Ready | Submit non-empty passcode (any step) | Checking |
+| Checking | Passcode correct (step 1 or 2) | Ready (or Completed if step 2) |
+| Checking | Passcode wrong (step 1 or 2) | Error |
+| Error | User edits input | Ready |
+| Checking / Ready / Error | Exit shortcut or button | hidden (window closes) |
+| Completed | "Restart demo" | Ready |
 
-## Messages
+Visible messages never differ by step:
 
 | Case | Message |
 | --- | --- |
 | Empty passcode | `Enter your passcode.` |
-| Wrong stage 1 passcode | `Incorrect password, but you're getting close!` |
-| Wrong stage 2 passcode | `Incorrect password. Please check the second passcode and try again.` |
-| Correct stage 2 | `Demonstration complete. You entered both demo passcodes. Windows was not authenticated or unlocked.` |
+| Any failed verification | `Incorrect password. Please try again.` |
+| Unexpected internal error | `Something went wrong. Please try again.` |
+
+## Exit
+
+Any state can exit:
+
+- Ctrl+Alt+F12 (global hotkey, while the prototype runs on the desktop)
+- ESC (while the prototype window has focus)
+- Alt+F4 (window close)
+- "Exit prototype" link on screen
+
+On exit the ViewModel cancels pending verification, moves the engine to `Exiting`,
+clears the passcode buffer and the reveal toggle before the window closes.
 
 ## Demo credentials
 
 Set in `appsettings.json` under `Authentication`:
 
-- Stage 1 passcode: `Dual-1111`
-- Stage 2 passcode: `Stage-2222`
+- First passcode: `Dual-1111`
+- Second passcode: `Stage-2222`
 
 These values are demonstration data. They are not linked to any Windows account.
 
 ## Verification behavior
 
-`DemoAuthenticationService.VerifyStageAsync(stage, code, token)`:
+`DemoAuthenticationService.VerifyAsync(stage, code, token)`:
 
 1. Simulates a short delay (`SimulatedDelayMs`, default 350 ms) off the UI thread.
-2. Compares the passcode with the configured demo passcode for that stage using a
+2. Compares the passcode with the configured demo passcode for that step using a
    fixed-time comparison.
 3. Returns `AuthResult.Success(stage)` or `AuthResult.Failure(stage)`.
 4. Honors a cancellation token so exit is instant.
+5. Logs only `Demo verification completed.` It never logs the passcode, the step number,
+   or whether the check matched.
+
+## No-leak rules for logs
+
+- The engine does not log step names or step numbers.
+- The ViewModel logs only `Exit requested by user.` and `Demo restarted.`
+- The authentication service never logs passcodes or check results.
+- Tooltips and automation names use neutral text only.
+
+## Honest security limitation
+
+The hidden flow is not a security control. It hides the two-step sequence from the
+normal user interface only. The two passcodes still exist in `appsettings.json`, the
+compiled code can be read, and the ViewModel and engine still hold internal state.
+Do not describe this design as cryptographically secure or as a real authentication
+mechanism.
