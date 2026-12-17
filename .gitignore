@@ -13,6 +13,8 @@ env/
 .ruff_cache/
 
 # Build output
+bin/
+obj/
 build/
 dist/
 *.spec

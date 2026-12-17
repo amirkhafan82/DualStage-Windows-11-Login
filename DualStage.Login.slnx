@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DualStage.Login/DualStage.Login.csproj" />
+  </Folder>
+</Solution>
