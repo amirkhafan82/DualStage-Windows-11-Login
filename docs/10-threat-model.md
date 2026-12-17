@@ -479,3 +479,100 @@ severity, mitigation, and remaining risk.
 - Can a supported API trigger Windows Hello or a FIDO2 gesture from inside a custom
   credential tile? (No documented API found; treated as not feasible under the
   current requirements.)
+---
+
+## Risk assessment matrix
+
+### Scoring method
+
+**Likelihood (L):**
+
+| Score | Label | Meaning |
+| --- | --- | --- |
+| 1 | Rare | Needs special conditions or a skilled, equipped attacker. |
+| 2 | Unlikely | Could happen, but not expected in normal use. |
+| 3 | Possible | Could happen at some point; some conditions are common. |
+| 4 | Likely | Expected to happen during the lifetime of the device or flow. |
+| 5 | Almost certain | Happens regularly or is inherent to the design. |
+
+**Severity (S):** impact on the user, device or data if the threat occurs.
+
+| Score | Label | Meaning |
+| --- | --- | --- |
+| 1 | Negligible | No meaningful effect; cosmetic only. |
+| 2 | Minor | Small disruption; easy to correct. |
+| 3 | Moderate | Local gate bypassed or limited data impact; recoverable. |
+| 4 | Major | Account/session access, gate bypass, or significant disruption. |
+| 5 | Severe | Full device/account compromise or permanent lockout/data loss. |
+
+**Risk score = Likelihood × Severity.**
+
+| Score range | Rating | Action |
+| --- | --- | --- |
+| 1–5 | Low | Accept or monitor. |
+| 6–12 | Medium | Mitigate; document the remaining risk. |
+| 15–16 | High | Mitigate or block; requires explicit decision and VM validation. |
+| 20–25 | Critical | Do not proceed. |
+
+### 5×5 risk matrix
+
+Rows: Likelihood (5 highest to 1 lowest). Columns: Severity (1 to 5). Cells list
+threat IDs; the cell rating is shown in brackets.
+
+| L \ S | 1 Negligible | 2 Minor | 3 Moderate | 4 Major | 5 Severe |
+| --- | --- | --- | --- | --- | --- |
+| **5 Almost certain** | – | – | – | – | – |
+| **4 Likely** | – | – | T-05 (Medium) | T-10, T-12, T-13 (High) | – |
+| **3 Possible** | – | – | T-16 (Medium) | T-01, T-02, T-03, T-04, T-15 (Medium) | T-07, T-09, T-18 (High) |
+| **2 Unlikely** | – | – | – | T-11 (Medium) | T-06, T-08, T-14, T-17 (Medium) |
+| **1 Rare** | – | – | – | – | – |
+
+Note on T-05: scored for the current prototype (L4 × S3 = 12 Medium). If a future
+native provider used a user-writable config or unsigned replaceable DLL as the only
+enforcement point, T-05 would become L4 × S5 = 20 Critical and must be redesigned.
+
+### Threat register
+
+| ID | Threat | STRIDE | L | S | Score | Rating | Treatment |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T-10 | Windows updates break provider | Tampering / DoS | 4 | 4 | 16 | High | Mitigate: VM re-test after every update, documented interfaces only, keep system providers |
+| T-12 | Windows Hello fallback bypass | Spoofing | 4 | 4 | 16 | High | Accept and document: never disable Hello; custom gate cannot be mandatory |
+| T-13 | Alternative providers bypass | Spoofing | 4 | 4 | 16 | High | Accept and document: never block system providers or recovery paths |
+| T-07 | Malicious local administrator | Elevation | 3 | 5 | 15 | High | Accept: cannot be mitigated by custom UI; use standard user + Microsoft account protections |
+| T-09 | WinRE access removes gate | Tampering / Elevation | 3 | 5 | 15 | High | Mitigate: disk encryption, recovery key offline, keep system providers; residual risk remains |
+| T-18 | Physical access to laptop | Info disclosure / all | 3 | 5 | 15 | High | Mitigate: encryption, TPM, Secure Boot, screen lock, privacy; residual risk remains |
+| T-01 | Unauthorized unattended access | Spoofing | 3 | 4 | 12 | Medium | Mitigate: lock screen, auto-lock, clear fields; prototype is not a lock |
+| T-02 | Brute force / repeated guessing | Spoofing / DoS | 3 | 4 | 12 | Medium | Mitigate: generic error, no step oracle, one check at a time; add retry delay in native design |
+| T-03 | Credential theft from config/logs/input | Info disclosure | 3 | 4 | 12 | Medium | Mitigate: demo-only secrets, no logging of secrets, never type real MSA password |
+| T-04 | Memory inspection | Info disclosure | 3 | 4 | 12 | Medium | Mitigate: clear fields, short lifetime, no MSA password in custom code; residual risk remains |
+| T-05 | Configuration tampering | Tampering | 4 | 3 | 12 | Medium | Mitigate: demo-only config; native design needs admin ACL + signed/validated binaries (or becomes Critical) |
+| T-15 | Authentication timeouts | DoS | 3 | 4 | 12 | Medium | Mitigate: local, fast checks only; no network calls in LogonUI callbacks |
+| T-11 | MSA password changes/resets | Tampering / DoS | 2 | 4 | 8 | Medium | Mitigate: never store/derive MSA password; independent custom passcodes; recovery docs |
+| T-06 | Provider impersonation | Spoofing | 2 | 5 | 10 | Medium | Mitigate: admin-only registration, signed DLLs, protected keys; residual admin risk |
+| T-08 | Offline disk attacks | Info disclosure / Tampering | 2 | 5 | 10 | Medium | Mitigate: device encryption/BitLocker, Secure Boot, offline recovery key storage |
+| T-14 | Provider crash or hang | DoS | 2 | 5 | 10 | Medium | Mitigate: no blocking calls, timeouts, exception safety, VM testing, offline removal method |
+| T-17 | Recovery failure / lockout | DoS | 2 | 5 | 10 | Medium | Mitigate: documented recovery plan, tested second admin, WinRE and BitLocker key drills |
+| T-16 | Interrupted authentication | Tampering / DoS | 3 | 3 | 9 | Medium | Mitigate: in-memory state only, restart from first step, no partial access |
+
+### Risk profile summary
+
+| Rating | Count | Threat IDs |
+| --- | --- | --- |
+| Critical | 0 | – |
+| High | 6 | T-07, T-09, T-10, T-12, T-13, T-18 |
+| Medium | 12 | T-01 to T-06, T-08, T-11, T-14, T-15, T-16, T-17 |
+| Low | 0 | – |
+
+### Interpretation for the architecture decision
+
+- All **High** threats are either inherent to Windows client security (physical
+  access, local admin, WinRE, updates) or direct consequences of keeping system
+  providers and Windows Hello enabled (T-12, T-13). The project rules forbid
+  removing system providers or Hello to "fix" T-12 and T-13.
+- Therefore a mandatory hidden two-step gate cannot be delivered with an acceptable
+  residual risk profile on Windows 11 Home with a Microsoft Account. This supports
+  the **NO-GO** decision for the original architecture in
+  `docs/11-authentication-architecture-comparison.md`.
+- The standalone prototype remains acceptable as a clearly labelled visual demo.
+- Any future native experiment must stay on a disposable VM and must not be
+  described as security enforcement.
