@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/DualStage.Login/DualStage.Login.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DualStage.Login.Tests/DualStage.Login.Tests.csproj" />
+  </Folder>
 </Solution>
