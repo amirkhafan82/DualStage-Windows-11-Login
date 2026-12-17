@@ -18,6 +18,7 @@ public enum AuthenticationState
 /// <summary>Presentation states. The view binds only to these values.</summary>
 public enum UiState
 {
+    Welcome,
     Ready,
     Checking,
     Error,

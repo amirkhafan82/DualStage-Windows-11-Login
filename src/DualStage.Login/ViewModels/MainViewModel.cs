@@ -7,7 +7,7 @@ using DualStage.Login.Services;
 namespace DualStage.Login.ViewModels;
 
 /// <summary>
-/// Owns the presentation state of the window. Views bind only to <see cref="UiState"/>
+/// Owns the presentation state of the gate window. Views bind only to <see cref="UiState"/>
 /// and presentation properties. Internal authentication states stay inside
 /// <see cref="IAuthenticationEngine"/> and are never exposed to the view.
 /// </summary>
@@ -15,7 +15,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 {
     public const string EmptyPasscodeMessage = "Enter your passcode.";
     public const string GenericErrorMessage = "Incorrect password. Please try again.";
-    public const string SuccessMessage = "Demonstration complete. You completed the sign-in demonstration. Windows was not authenticated or unlocked.";
 
     private static readonly CultureInfo UiCulture = CultureInfo.GetCultureInfo("en-US");
 
@@ -28,7 +27,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _clockTimer;
 
     private CancellationTokenSource? _verifyCts;
-    private UiState _uiState = UiState.Ready;
+    private UiState _uiState = UiState.Welcome;
+    private bool _hasOpenedEntry;
     private bool _isExiting;
     private string _passcode = string.Empty;
     private string _errorMessage = string.Empty;
@@ -64,7 +64,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 ErrorMessage = ErrorHandler.GenericUserMessage;
             });
 
-        RestartCommand = new RelayCommand(Restart, () => _engine.State == AuthenticationState.Authenticated);
+        EnterCommand = new RelayCommand(OpenEntry, () => UiState == UiState.Welcome && !_isExiting);
         ExitCommand = new RelayCommand(RequestExit);
         ToggleRevealCommand = new RelayCommand(() => IsPasscodeRevealed = !IsPasscodeRevealed);
 
@@ -80,15 +80,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     /// <summary>Raised when the window must close and the process must end.</summary>
     public event EventHandler? ExitRequested;
 
+    /// <summary>Raised after the second hidden check succeeds and the gate can close.</summary>
+    public event EventHandler? CompletionRequested;
+
     public string DisplayName { get; }
 
-    public string Disclaimer => "Prototype only — this does not unlock Windows";
-
-    public string ShortcutHint => "Ctrl + Alt + F12 or Esc to exit";
+    public string Disclaimer => "Visual gate only — Windows authentication is unchanged";
 
     public AsyncRelayCommand SubmitCommand { get; }
 
-    public RelayCommand RestartCommand { get; }
+    public RelayCommand EnterCommand { get; }
 
     public RelayCommand ExitCommand { get; }
 
@@ -168,7 +169,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         set => SetProperty(ref _capsLockOn, value);
     }
 
-    public bool IsEntryVisible => !_isExiting && UiState != UiState.Completed;
+    /// <summary>Click-to-enter screen shown first, before any passcode field.</summary>
+    public bool IsWelcomeVisible => !_isExiting && UiState == UiState.Welcome;
+
+    public bool IsEntryVisible => !_isExiting && UiState is UiState.Ready or UiState.Checking or UiState.Error;
 
     public bool IsSuccessVisible => !_isExiting && UiState == UiState.Completed;
 
@@ -216,9 +220,22 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ExitRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    private void OpenEntry()
+    {
+        if (_isExiting || UiState != UiState.Welcome || !_engine.IsAwaitingInput)
+        {
+            return;
+        }
+
+        _hasOpenedEntry = true;
+        ErrorMessage = string.Empty;
+        UpdateUiState();
+        _log.Info("Sign-in action selected.");
+    }
+
     private async Task SubmitAsync()
     {
-        if (_isExiting || !_engine.IsAwaitingInput)
+        if (_isExiting || !_hasOpenedEntry || !_engine.IsAwaitingInput)
         {
             return;
         }
@@ -276,6 +293,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ErrorMessage = result.Succeeded ? string.Empty : GenericErrorMessage;
 
         UpdateUiState();
+
+        if (result.Succeeded && _engine.State == AuthenticationState.Authenticated)
+        {
+            _log.Info("Sign-in action completed.");
+            CompletionRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private void HandleVerificationError(Exception ex)
@@ -291,20 +314,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _engine.MarkFailed();
         ErrorMessage = ErrorHandler.GenericUserMessage;
         UpdateUiState();
-    }
-
-    private void Restart()
-    {
-        if (_engine.State != AuthenticationState.Authenticated)
-        {
-            return;
-        }
-
-        ErrorMessage = string.Empty;
-        ResetInput();
-        _engine.Reset();
-        UpdateUiState();
-        _log.Info("Demo restarted.");
     }
 
     private void UpdateClock()
@@ -331,7 +340,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             AuthenticationState.Authenticated => UiState.Completed,
             AuthenticationState.Failed => UiState.Error,
             AuthenticationState.VerifyingFirst or AuthenticationState.VerifyingSecond => UiState.Checking,
-            _ => UiState.Ready,
+            _ => _hasOpenedEntry ? UiState.Ready : UiState.Welcome,
         };
 
         UiState = mapped;
@@ -362,6 +371,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private void RaiseUiDependents()
     {
+        OnPropertyChanged(nameof(IsWelcomeVisible));
         OnPropertyChanged(nameof(IsEntryVisible));
         OnPropertyChanged(nameof(IsSuccessVisible));
         OnPropertyChanged(nameof(IsErrorVisible));
@@ -370,7 +380,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsRevealEnabled));
         OnPropertyChanged(nameof(SubmitButtonText));
         SubmitCommand.RaiseCanExecuteChanged();
-        RestartCommand.RaiseCanExecuteChanged();
+        EnterCommand.RaiseCanExecuteChanged();
     }
 
     public void Dispose()

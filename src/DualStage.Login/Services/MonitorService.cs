@@ -79,7 +79,17 @@ public sealed class MonitorService : IMonitorService
     private static extern int GetSystemMetrics(int index);
 }
 
-/// <summary>Places the borderless prototype window on exact physical monitor bounds.</summary>
+/// <summary>Screen rectangle in physical pixels for the fullscreen gate window.</summary>
+public readonly record struct WindowRect(int Left, int Top, int Width, int Height);
+
+/// <summary>Maps a full monitor rectangle to the gate window bounds, including the taskbar area.</summary>
+public static class FullscreenPlacement
+{
+    public static WindowRect FromMonitor(MonitorBounds bounds)
+        => new(bounds.Left, bounds.Top, bounds.Width, bounds.Height);
+}
+
+/// <summary>Places the borderless gate window on exact physical monitor bounds.</summary>
 public static class WindowPlacementService
 {
     private const uint SwpNoZOrder = 0x0004;
@@ -94,7 +104,8 @@ public static class WindowPlacementService
             return;
         }
 
-        SetWindowPos(handle, IntPtr.Zero, bounds.Left, bounds.Top, bounds.Width, bounds.Height,
+        WindowRect rect = FullscreenPlacement.FromMonitor(bounds);
+        SetWindowPos(handle, IntPtr.Zero, rect.Left, rect.Top, rect.Width, rect.Height,
             SwpNoZOrder | SwpNoActivate | SwpFrameChanged);
     }
 

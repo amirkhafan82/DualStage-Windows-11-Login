@@ -15,15 +15,22 @@ namespace DualStage.Login.Views;
 
 /// <summary>
 /// View layer: binds to <see cref="MainViewModel"/>, wires input events, exit shortcuts,
-/// monitor placement and visual transitions. Authentication logic is not handled here.
+/// fullscreen monitor placement and visual transitions. Authentication logic is not
+/// handled here. The window never changes the Windows shell or Explorer.
 /// </summary>
 public partial class MainWindow : Window
 {
+    private const int SuccessCloseDelayMs = 650;
+    private const int SuccessFadeOutMs = 220;
+
     private readonly MainViewModel _vm;
     private readonly IShortcutService _shortcuts;
     private readonly IMonitorService _monitor;
     private readonly ILogService _log;
     private bool _syncingPasscode;
+    private bool _entryAnimationPlayed;
+    private bool _closeAfterSuccessStarted;
+    private DispatcherTimer? _completionTimer;
 
     public MainWindow(MainViewModel vm, IShortcutService shortcuts, IMonitorService monitor, ILogService log)
     {
@@ -38,6 +45,7 @@ public partial class MainWindow : Window
         DataContext = vm;
 
         vm.ExitRequested += OnExitRequested;
+        vm.CompletionRequested += OnCompletionRequested;
         vm.PropertyChanged += OnViewModelPropertyChanged;
         _shortcuts.ExitRequested += OnExitRequested;
 
@@ -53,6 +61,50 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnCompletionRequested(object? sender, EventArgs e)
+    {
+        if (_completionTimer is not null)
+        {
+            return;
+        }
+
+        // Let the short success mark show, then fade out and close on the UI thread.
+        _completionTimer = new DispatcherTimer(DispatcherPriority.Normal)
+        {
+            Interval = TimeSpan.FromMilliseconds(SuccessCloseDelayMs),
+        };
+        _completionTimer.Tick += (_, _) =>
+        {
+            _completionTimer?.Stop();
+            _completionTimer = null;
+            BeginCloseAfterSuccess();
+        };
+        _completionTimer.Start();
+    }
+
+    private void BeginCloseAfterSuccess()
+    {
+        if (_closeAfterSuccessStarted)
+        {
+            return;
+        }
+
+        _closeAfterSuccessStarted = true;
+
+        var fade = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(SuccessFadeOutMs)))
+        {
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn },
+        };
+        fade.Completed += (_, _) =>
+        {
+            if (IsVisible)
+            {
+                Close();
+            }
+        };
+        BeginAnimation(OpacityProperty, fade);
+    }
+
     private void Window_SourceInitialized(object? sender, EventArgs e)
     {
         try
@@ -62,6 +114,7 @@ public partial class MainWindow : Window
             MonitorBounds bounds = _monitor.GetBoundsForCursorMonitor();
             WindowPlacementService.PlaceOnBounds(this, bounds);
 
+            Topmost = true;
             _shortcuts.Attach(handle);
         }
         catch (Exception ex)
@@ -73,8 +126,8 @@ public partial class MainWindow : Window
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         SyncPasswordBoxFromViewModel();
-        PlayEntryAnimation();
-        FocusPasscodeInput();
+        PlayWelcomeAnimation();
+        FocusWelcomeAction();
     }
 
     private void Window_Activated(object? sender, EventArgs e)
@@ -98,16 +151,21 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (e.Key == Key.Enter && _vm.IsEntryVisible)
+        if (e.Key == Key.Enter)
         {
             // Keep Enter working normally on buttons and the reveal toggle.
             IInputElement? focused = Keyboard.FocusedElement;
             if (focused is not ButtonBase)
             {
-                e.Handled = true;
-                if (_vm.SubmitCommand.CanExecute(null))
+                if (_vm.IsEntryVisible && _vm.SubmitCommand.CanExecute(null))
                 {
+                    e.Handled = true;
                     _vm.SubmitCommand.Execute(null);
+                }
+                else if (_vm.IsWelcomeVisible && _vm.EnterCommand.CanExecute(null))
+                {
+                    e.Handled = true;
+                    _vm.EnterCommand.Execute(null);
                 }
             }
         }
@@ -180,7 +238,17 @@ public partial class MainWindow : Window
     {
         switch (_vm.UiState)
         {
+            case UiState.Welcome:
+                FocusWelcomeAction();
+                break;
+
             case UiState.Ready:
+                if (!_entryAnimationPlayed)
+                {
+                    _entryAnimationPlayed = true;
+                    PlayEntryAnimation();
+                }
+
                 FocusPasscodeInput();
                 break;
 
@@ -193,6 +261,19 @@ public partial class MainWindow : Window
                 PlaySuccess();
                 break;
         }
+    }
+
+    private void FocusWelcomeAction()
+    {
+        Dispatcher.BeginInvoke(
+            DispatcherPriority.Input,
+            new Action(() =>
+            {
+                if (_vm.IsWelcomeVisible)
+                {
+                    WelcomeSignInButton.Focus();
+                }
+            }));
     }
 
     private void FocusPasscodeInput()
@@ -218,15 +299,27 @@ public partial class MainWindow : Window
             }));
     }
 
+    private void PlayWelcomeAnimation()
+    {
+        WelcomeContent.Opacity = 0;
+        WelcomeSlide.Y = 14;
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var duration = new Duration(TimeSpan.FromMilliseconds(260));
+
+        WelcomeContent.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+        WelcomeSlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, duration) { EasingFunction = ease });
+    }
+
     private void PlayEntryAnimation()
     {
-        // Runs once at start-up. It never replays between internal verification states,
-        // so the entry screen looks identical throughout the whole sign-in flow.
+        // Runs once when the passcode field is first shown. It never replays between the
+        // internal verification states, so the entry screen looks identical throughout.
         EntryContent.Opacity = 0;
         EntrySlide.Y = 14;
 
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        var duration = new Duration(TimeSpan.FromMilliseconds(260));
+        var duration = new Duration(TimeSpan.FromMilliseconds(220));
 
         EntryContent.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
         EntrySlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, duration) { EasingFunction = ease });
@@ -268,9 +361,9 @@ public partial class MainWindow : Window
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
         SuccessContent.BeginAnimation(
             OpacityProperty,
-            new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(320))) { EasingFunction = ease });
+            new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(260))) { EasingFunction = ease });
 
-        var scaleAnimation = new DoubleAnimation(0.7, 1, new Duration(TimeSpan.FromMilliseconds(380)))
+        var scaleAnimation = new DoubleAnimation(0.7, 1, new Duration(TimeSpan.FromMilliseconds(360)))
         {
             EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 },
         };
@@ -281,6 +374,8 @@ public partial class MainWindow : Window
     private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
         // Clear both passcode buffers before the window closes (Esc, Alt+F4, hotkey, command).
+        _completionTimer?.Stop();
+        _completionTimer = null;
         _vm.PrepareExit();
         _shortcuts.Dispose();
     }
@@ -288,6 +383,7 @@ public partial class MainWindow : Window
     private void OnWindowClosed(object? sender, EventArgs e)
     {
         _vm.ExitRequested -= OnExitRequested;
+        _vm.CompletionRequested -= OnCompletionRequested;
         _vm.PropertyChanged -= OnViewModelPropertyChanged;
         _shortcuts.ExitRequested -= OnExitRequested;
         _vm.Dispose();
