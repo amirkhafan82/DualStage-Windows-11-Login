@@ -8,7 +8,7 @@ WPF desktop app. It does **not** authenticate Windows, does **not** unlock the
 desktop, and does **not** change any Windows security setting. Native Windows
 authentication is **not** implemented.
 
-## Current phase (Phase 3 — research and documentation only)
+## Current phase (Phase 6 — post-logon gate research only)
 
 - Threat model, risk matrix and architecture comparison are complete.
 - Disposable Windows 11 Home VM lab plan and independent recovery plan are written.
@@ -23,6 +23,12 @@ authentication is **not** implemented.
 - The hidden two-passcode flow remains a visual prototype only. Both passcodes are
   knowledge-based secrets; this is not MFA.
 - No native Credential Provider was built or registered. No VM was created yet.
+- Phase 6 studies a **post-logon** design: Windows signs the account in first, and
+  the custom app runs at logon and shows the hidden two-passcode gate before
+  starting or revealing Explorer. On Windows 11 Home this can give the visual
+  experience only, not access control. Shell Launcher and Assigned Access are not
+  supported on Home. See `docs/19-post-logon-gate-architecture.md`. Nothing was
+  configured on the local machine.
 
 ## Stack
 
@@ -79,3 +85,7 @@ Full instructions: `docs/06-build-and-run.md`.
 | [12 — VM testing environment](docs/12-vm-testing-environment.md) | Disposable Windows 11 Home VM lab plan |
 | [13 — Recovery architecture](docs/13-recovery-architecture.md) | Independent recovery procedures and drills |
 | [14 — Host environment investigation](docs/14-host-environment-investigation.md) | Sanitized summary of generic host findings |
+| [19 — Post-logon gate architecture](docs/19-post-logon-gate-architecture.md) | Phase 6 options A–E, comparison, recommendation |
+| [20 — Windows Home shell compatibility](docs/20-windows-home-shell-compatibility.md) | Edition support for Shell Launcher, Assigned Access, automatic sign-in and startup apps |
+| [21 — Security and bypass analysis](docs/21-security-and-bypass-analysis.md) | Post-logon gate bypasses, crash behavior, real controls |
+| [22 — Recovery and rollback](docs/22-recovery-and-rollback.md) | Remove the gate, Safe Mode, WinRE, drills, stop conditions |

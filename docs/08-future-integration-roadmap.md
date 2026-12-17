@@ -103,6 +103,37 @@ If the user later approves a research-only VM tile experiment:
 - Signed binaries, staged rollout, and a documented recovery procedure.
 - Re-test after each Windows update on a disposable VM.
 
+## Phase 6 — Post-logon gate research (done, research only)
+
+Phase 6 reconsiders the architecture without replacing Windows authentication.
+Windows signs the account in first; a user-mode app then shows the hidden
+two-passcode gate at logon and starts or reveals Explorer after success.
+
+- Option analysis A–E and comparison: `docs/19-post-logon-gate-architecture.md`.
+- Edition support check for Windows 11 Home: `docs/20-windows-home-shell-compatibility.md`.
+  Shell Launcher and Assigned Access are **not supported on Home**. Automatic
+  sign-in and startup apps are supported on Home, but automatic sign-in stores the
+  account secret and removes the real Windows prompt.
+- Bypass and security analysis: `docs/21-security-and-bypass-analysis.md`. A
+  post-logon gate is a visual experience only, not pre-logon authentication and not
+  a security boundary.
+- Recovery and rollback: `docs/22-recovery-and-rollback.md`.
+
+**Decision for Phase 6:** **CONDITIONAL GO for Option D (post-logon visual gate)**
+with normal Windows sign-in kept active and no automatic sign-in. **NO-GO** for
+Shell Launcher / custom shell on Windows 11 Home (unsupported) and for automatic
+sign-in (security loss). Nothing was configured or changed on the local machine.
+
+Phase 6 gates before any implementation:
+
+| Gate | Requirement |
+| --- | --- |
+| P6-1 | User approves the post-logon visual-gate design and accepts that it is not a security boundary. |
+| P6-2 | User approves the startup method and whether Explorer is covered (D1) or held back from user mode (D2). |
+| P6-3 | Disposable Windows 11 Home VM tests pass for startup timing, shortcuts, crash, reboot, update and Safe Mode. |
+| P6-4 | Recovery drills in `docs/22-recovery-and-rollback.md` section 8 pass on the VM. |
+| P6-5 | Any change to the local machine is explicitly approved; no Winlogon, Shell, account or provider change. |
+
 ## Hard rules carried forward
 
 - Never sacrifice access to the original Windows account.
