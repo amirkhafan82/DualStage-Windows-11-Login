@@ -72,6 +72,18 @@ internal sealed class FakeAuthenticationService : IAuthenticationService
     }
 }
 
+internal sealed class FakeMonitorService : IMonitorService
+{
+    private readonly MonitorBounds _bounds;
+
+    public FakeMonitorService(MonitorBounds bounds)
+    {
+        _bounds = bounds;
+    }
+
+    public MonitorBounds GetBoundsForCursorMonitor() => _bounds;
+}
+
 internal sealed class TestHarness : IDisposable
 {
     public TestHarness(IAuthenticationService? auth = null)
@@ -98,8 +110,17 @@ internal sealed class TestHarness : IDisposable
 
     public MainViewModel ViewModel { get; }
 
+    public void Enter()
+    {
+        if (ViewModel.UiState == UiState.Welcome)
+        {
+            ViewModel.EnterCommand.Execute(null);
+        }
+    }
+
     public void Submit(string passcode)
     {
+        Enter();
         ViewModel.Passcode = passcode;
         ViewModel.SubmitCommand.Execute(null);
     }

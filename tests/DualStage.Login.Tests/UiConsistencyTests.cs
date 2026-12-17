@@ -54,6 +54,7 @@ public sealed class UiConsistencyTests
         using var first = new TestHarness();
         using var second = new TestHarness();
 
+        first.Enter();
         second.Submit(First);
         await TestHarness.WaitUntilAsync(() => second.Engine.State == AuthenticationState.AwaitingSecondVerification);
 
@@ -87,6 +88,7 @@ public sealed class UiConsistencyTests
         var authA = new FakeAuthenticationService();
         authA.UseGate();
         using var first = new TestHarness(authA);
+        first.Enter();
 
         first.ViewModel.Passcode = "x";
         first.ViewModel.SubmitCommand.Execute(null);
@@ -128,9 +130,13 @@ public sealed class UiConsistencyTests
         Assert.False(h.ViewModel.IsSuccessVisible);
         Assert.Equal(UiState.Ready, h.ViewModel.UiState);
 
+        int completionRequests = 0;
+        h.ViewModel.CompletionRequested += (_, _) => completionRequests++;
+
         h.Submit(Second);
         await TestHarness.WaitUntilAsync(() => h.Engine.State == AuthenticationState.Authenticated);
         Assert.True(h.ViewModel.IsSuccessVisible);
         Assert.Equal(UiState.Completed, h.ViewModel.UiState);
+        Assert.Equal(1, completionRequests);
     }
 }

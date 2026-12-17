@@ -77,12 +77,15 @@ public sealed class HiddenAuthenticationFlowTests
     }
 
     [Fact]
-    public async Task CorrectFirstAndSecondPasscodes_CompletesDemonstration()
+    public async Task CorrectFirstAndSecondPasscodes_CompletesAndRequestsClose()
     {
         using var h = new TestHarness();
+        int completionRequests = 0;
+        h.ViewModel.CompletionRequested += (_, _) => completionRequests++;
 
         h.Submit(First);
         await TestHarness.WaitUntilAsync(() => h.Engine.State == AuthenticationState.AwaitingSecondVerification);
+        Assert.Equal(0, completionRequests);
 
         h.Submit(Second);
         await TestHarness.WaitUntilAsync(() => h.Engine.State == AuthenticationState.Authenticated);
@@ -90,14 +93,10 @@ public sealed class HiddenAuthenticationFlowTests
         Assert.Equal(UiState.Completed, h.ViewModel.UiState);
         Assert.True(h.ViewModel.IsSuccessVisible);
         Assert.False(h.ViewModel.IsEntryVisible);
+        Assert.False(h.ViewModel.IsWelcomeVisible);
         Assert.Equal(string.Empty, h.ViewModel.ErrorMessage);
         Assert.Equal(string.Empty, h.ViewModel.Passcode);
-
-        h.ViewModel.RestartCommand.Execute(null);
-        Assert.Equal(UiState.Ready, h.ViewModel.UiState);
-        Assert.Equal(AuthenticationState.AwaitingFirstVerification, h.Engine.State);
-        Assert.True(h.ViewModel.IsEntryVisible);
-        Assert.Equal(string.Empty, h.ViewModel.Passcode);
+        Assert.Equal(1, completionRequests);
     }
 
     [Fact]
@@ -128,6 +127,7 @@ public sealed class HiddenAuthenticationFlowTests
         var auth = new FakeAuthenticationService();
         auth.UseGate();
         using var h = new TestHarness(auth);
+        h.Enter();
 
         h.ViewModel.Passcode = First;
         h.ViewModel.SubmitCommand.Execute(null);
@@ -159,6 +159,7 @@ public sealed class HiddenAuthenticationFlowTests
     public async Task PasscodeFieldsAndRevealState_ClearAfterEverySubmission()
     {
         using var h = new TestHarness();
+        h.Enter();
 
         h.ViewModel.Passcode = "wrong";
         h.ViewModel.IsPasscodeRevealed = true;
@@ -195,6 +196,7 @@ public sealed class HiddenAuthenticationFlowTests
         var auth = new FakeAuthenticationService();
         auth.UseGate();
         using var h = new TestHarness(auth);
+        h.Enter();
 
         h.ViewModel.Passcode = First;
         h.ViewModel.SubmitCommand.Execute(null);
@@ -228,6 +230,7 @@ public sealed class HiddenAuthenticationFlowTests
 
         Assert.Equal(1, exitRequests);
         Assert.Equal(string.Empty, h.ViewModel.Passcode);
+        Assert.False(h.ViewModel.IsWelcomeVisible);
         Assert.False(h.ViewModel.IsEntryVisible);
         Assert.False(h.ViewModel.IsSuccessVisible);
         Assert.False(h.ViewModel.SubmitCommand.CanExecute(null));
@@ -263,6 +266,7 @@ public sealed class HiddenAuthenticationFlowTests
             new RecordingErrorHandler(),
             log);
 
+        vm.EnterCommand.Execute(null);
         vm.Passcode = "wrong-first";
         vm.SubmitCommand.Execute(null);
         string firstError = vm.ErrorMessage;
