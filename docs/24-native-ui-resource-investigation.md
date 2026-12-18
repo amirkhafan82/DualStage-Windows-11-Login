@@ -113,7 +113,7 @@ WPF font enumeration on this machine reports: `Segoe Fluent Icons`, `Segoe MDL2 
 
 - Background: blurred and tinted lock-screen image (`img100.jpg`), full screen, no
   window frame or title bar.
-- Avatar: white circular disc with a dark outline person glyph (Segoe Fluent Icons
+- Avatar: white circular disc with a dark outline person glyph (Segoe MDL2 Assets
   `U+E77B`), centered above the account name.
 - Account name: white, semibold, centered, Segoe UI Variable Display.
 - Credential field: dark translucent navy rectangle with a thin border, a light
@@ -128,9 +128,10 @@ WPF font enumeration on this machine reports: `Segoe Fluent Icons`, `Segoe MDL2 
 
 - The exact wallpaper source (`img100.jpg`) with the sign-in blur and tint baked
   into a pre-processed image.
-- The exact installed fonts: Segoe UI Variable Display/Text and Segoe Fluent Icons.
-- The exact avatar glyph (`U+E77B`) and arrow glyph (`U+E72A`) from Segoe Fluent
-  Icons.
+- The exact installed fonts: Segoe UI Variable Display/Text, Segoe Fluent Icons and
+  Segoe MDL2 Assets.
+- The exact avatar glyph (`U+E77B`) from Segoe MDL2 Assets and the arrow glyph
+  (`U+E72A`) from Segoe Fluent Icons.
 - Layout, proportions, spacing, colors and the field style measured from the
   reference capture.
 - Welcome, password and error states with identical appearance for both hidden

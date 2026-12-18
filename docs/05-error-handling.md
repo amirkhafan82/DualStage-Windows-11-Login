@@ -3,7 +3,8 @@
 ## Principles
 
 - Never crash to a raw stack trace over the lock screen.
-- Never block the user from exiting with ESC / Alt+F4 / Ctrl+Alt+F12.
+- Keep the emergency exit paths available: `Alt + F4` and `Ctrl + Alt + F12` (when
+  registered). `Esc` does not close the app; it is ignored in every state.
 - Show short, user-safe messages; keep technical detail in logs.
 - Keep authentication failures as normal states, not exceptions.
 - Never reveal which internal verification step failed.

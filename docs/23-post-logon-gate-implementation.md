@@ -20,8 +20,8 @@ The existing WPF prototype now runs as a fullscreen post-logon overlay:
 6. Passcode X is checked. The screen stays identical.
 7. Passcode Y is checked. The screen stays identical.
 8. Every wrong passcode shows `Incorrect password. Please try again.`
-9. After the second correct passcode, a short check mark shows, then the window
-   fades out and closes. The normal desktop is visible.
+9. After the second correct passcode, the screen stays briefly, fades out and
+   closes. The normal desktop is visible.
 
 The app never stops, suspends, replaces or starts Explorer. It never disables the
 desktop.
@@ -32,7 +32,7 @@ desktop.
 | --- | --- |
 | Presentation states | Added `UiState.Welcome` before `Ready`. `Completed` now closes the window automatically. |
 | Click-to-enter | `EnterCommand` moves from Welcome to Ready once. The welcome button and passcode field never show together. |
-| Completion | `MainViewModel.CompletionRequested` fires only after the second check succeeds. The window shows a 260 ms check mark, waits 650 ms, fades out in 220 ms and closes. |
+| Completion | `MainViewModel.CompletionRequested` fires only after the second check succeeds. The window stays briefly (350 ms), fades out (280 ms) and closes. |
 | Fullscreen | `MainWindow` is borderless, not resizable, not in the taskbar, topmost, and placed on the full monitor bounds of the cursor monitor (taskbar area included). |
 | Focus | Welcome focuses the **Sign in** button. Ready and Error focus the passcode field. Revealed input keeps focus on the text box. |
 | Startup safety | `StartupCoordinator` turns any startup failure into a logged result and a safe message, then exits. No exception escapes startup. |
@@ -68,7 +68,8 @@ These are application-level controls only.
 | App crash | The app logs the error and closes safely. Explorer and the desktop are unaffected. |
 | Forced reboot | Normal Windows sign-in. The gate starts again only if the Startup shortcut exists. |
 
-The app has no code that stops, suspends or starts Explorer. A crash or kill cannot
+There is no on-screen Exit button. Escape is ignored in every state. `Alt + F4`
+remains the emergency exit. The app has no code that stops, suspends or starts Explorer. A crash or kill cannot
 leave Explorer disabled.
 
 To remove the gate permanently, see `docs/22-recovery-and-rollback.md` section 4.
@@ -117,10 +118,11 @@ approves.** The startup entry is not in place on the local machine.
 5. Enter a wrong passcode. Check the generic message and shake. Edit the field and
    check the message clears but the screen stays on passcode entry.
 6. Enter `<DEMO_PASSCODE_1>`. Check the screen looks the same. Enter a wrong passcode. Check
-   the same message. Enter `<DEMO_PASSCODE_2>`. Check the check mark, fade and automatic
+   the same message. Enter `<DEMO_PASSCODE_2>`. Check the brief stay, fade and automatic
    close.
-7. Check `Esc`, `Alt + F4`, the **Exit** button and `Ctrl + Alt + F12` each close
-   the app and leave the desktop normal.
+7. Check `Esc` does nothing in every state. Check there is no **Exit** button. Check
+   `Alt + F4` closes the app safely and leaves the desktop normal. Check
+   `Ctrl + Alt + F12` exits when it is free.
 8. Check `Ctrl + Alt + Del` and Task Manager still work while the gate is open.
 9. End the app from Task Manager while the gate is open. Check the desktop stays
    normal and Explorer is not affected.
