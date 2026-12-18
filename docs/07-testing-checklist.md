@@ -33,15 +33,19 @@ The test project covers:
 
 All tests must pass before a release commit.
 
-## Manual: post-logon gate (Phase 7)
+## Manual: post-logon gate (Phase 8 reference-based UI)
 
 - [ ] App starts in a fullscreen borderless topmost window on the cursor monitor.
-- [ ] Welcome screen shows the account name and focused **Sign in** button.
-- [ ] Click **Sign in**. The passcode field appears with focus.
-- [ ] Wrong passcode shows the generic message; editing clears it and stays on entry.
-- [ ] Correct X and then Y show the check mark, fade, and close automatically.
+- [ ] Welcome screen shows only the avatar, `Demo User`, and a focused enter arrow.
+- [ ] Click the arrow (or press Enter). The password field appears with focus.
+- [ ] The layout matches `docs/screenshots/welcome.png` and `entry.png`.
+- [ ] Wrong passcode shows the generic line under the field; the field clears and
+      the placeholder returns.
+- [ ] Correct X and then Y show the identical entry screen, then fade and close.
 - [ ] After close, the desktop and Explorer are normal.
-- [ ] `Esc`, `Alt + F4`, **Exit** and `Ctrl + Alt + F12` close the app safely.
+- [ ] `Esc` does nothing in Welcome, entry, checking and error states.
+- [ ] `Alt + F4` closes the app safely. `Ctrl + Alt + F12` works when it is free.
+- [ ] There is no on-screen Exit button and no title bar or window frame.
 - [ ] `Ctrl + Alt + Del` and Task Manager still work while the gate is open.
 - [ ] Ending the app from Task Manager leaves Explorer and the desktop unchanged.
 - [ ] Startup shortcut scripts run as dry run only; `-Apply` is not used without approval.
@@ -50,36 +54,33 @@ All tests must pass before a release commit.
 
 - [ ] App starts and covers the monitor under the mouse cursor.
 - [ ] Second monitor: move mouse to monitor 2, start app, window opens on monitor 2.
-- [ ] Window title is `Windows 11 Sign-In (Prototype)`.
+- [ ] Window title is `Windows 11 Sign-In`.
 - [ ] Full-screen layout with no title bar or borders; taskbar area is covered.
-- [ ] Wallpaper fills the screen without stretching; text is readable.
-- [ ] Clock shows current time and date; it ticks every second.
-- [ ] Layout stays centered at 100%, 125%, 150% and 200% DPI.
+- [ ] Wallpaper fills the screen without stretching; layout proportions hold at
+      100%, 125%, 150% and 200% DPI.
 - [ ] Alt+Tab away and back keeps state and focus correct.
 
 ## Manual: identical sign-in screen (hidden flow)
 
-- [ ] On start, one field has focus. No step label, step title or "1 of 2" text exists.
-- [ ] Wrong passcode shows `Incorrect password. Please try again.`, shakes, and clears.
-- [ ] Editing the field clears the error.
+- [ ] The entry screen has one password field with focus. No step label, step title
+      or "1 of 2" text exists.
+- [ ] Wrong passcode shows `Incorrect password. Please try again.` and clears.
 - [ ] Empty submit shows `Enter your passcode.`
 - [ ] Correct first passcode (`<DEMO_PASSCODE_1>`) clears the field and shows NO success text,
       NO transition animation and NO screen change. The screen looks the same as before.
 - [ ] After the first correct passcode, a wrong passcode shows the exact same message
-      `Incorrect password. Please try again.` with the same shake.
-- [ ] Button text is `Sign in` in both waiting states; `Checking…` during both checks.
+      `Incorrect password. Please try again.` and the same layout.
+- [ ] The field and arrow are disabled while a passcode is checked.
 - [ ] Caps Lock warning appears when Caps Lock is on.
-- [ ] "Show" toggle reveals and hides the typed passcode.
-- [ ] Only after the second correct passcode (`<DEMO_PASSCODE_2>`) the success screen appears.
-- [ ] Success text clearly says Windows was not authenticated or unlocked.
-- [ ] "Restart demo" returns to the same sign-in screen with empty fields.
+- [ ] There is no show/hide passcode toggle.
+- [ ] Only after the second correct passcode (`<DEMO_PASSCODE_2>`) the screen fades out.
 - [ ] Accessibility labels and tooltips contain no step information.
 
 ## Manual: exit and shortcuts
 
+- [ ] `Alt + F4` exits during Welcome, entry, checking and error states.
+- [ ] `Esc` has no effect in every state.
 - [ ] `Ctrl + Alt + F12` exits during entry, during checking, during error and on success.
-- [ ] `Esc` exits when the window has focus.
-- [ ] `Alt + F4` closes the app.
 - [ ] `Ctrl + Alt + Delete` is not blocked or changed by the app.
 - [ ] After exit, desktop is normal; no Windows setting changed.
 - [ ] Re-entering the app does not contain any old passcode text.

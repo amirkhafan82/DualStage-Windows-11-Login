@@ -11,13 +11,20 @@ not unlock Windows, does not change Windows security, and does not stop Task
 Manager, `Ctrl + Alt + Del`, Safe Mode or another account. See
 `docs/21-security-and-bypass-analysis.md`.
 
-## Current phase (Phase 7 — post-logon gate implemented)
+## Current phase (Phase 8 — reference-based visual redesign)
 
 - Fullscreen borderless topmost window on the monitor under the mouse cursor.
-- Click-to-enter welcome screen, then the hidden two-passcode entry flow with one
-  generic error message and identical presentation for both steps.
-- After the second passcode succeeds, a short success mark shows, then the window
-  fades out and closes so the normal desktop is visible.
+- The sign-in screen replicates the real Windows 11 sign-in reference: abstract blue
+  bloom wallpaper, centered circular avatar, account name `Demo User`, and a dark
+  translucent password field with an arrow button at its right end.
+- Welcome screen shows only the avatar, account name and a centered enter arrow.
+  Clicking the arrow (or pressing Enter) opens the password field.
+- Hidden two-passcode entry flow with one generic error message and identical
+  presentation for both steps.
+- After the second passcode succeeds, the screen stays briefly, fades out and closes
+  so the normal desktop is visible.
+- `Escape` has no effect. There is no on-screen Exit button. `Alt + F4` and the
+  `Ctrl + Alt + F12` hotkey are the application-level emergency exits.
 - No Explorer, shell, Winlogon, Credential Provider or Windows sign-in change.
 - **Startup is not enabled on the local machine.** The per-user Startup shortcut scripts
   are ready in `scripts/` for later approval.
@@ -30,12 +37,13 @@ Manager, `Ctrl + Alt + Del`, Safe Mode or another account. See
 1. Windows starts normally.
 2. You sign in with your normal Windows method.
 3. This app starts at logon (only after the Startup shortcut is approved and added).
-4. A fullscreen sign-in screen appears with the account name and a **Sign in** button.
-5. Click **Sign in** to open the passcode field.
+4. A fullscreen sign-in screen appears with the avatar, the account name and an
+   enter arrow.
+5. Click the arrow (or press Enter) to open the password field.
 6. Enter passcode X. The screen stays the same.
 7. Enter passcode Y. The screen stays the same.
 8. Any wrong passcode shows the same message: `Incorrect password. Please try again.`
-9. After the second correct passcode, the window fades out and closes. The desktop
+9. After the second correct passcode, the screen fades out and closes. The desktop
    is visible.
 
 ## Stack
@@ -60,10 +68,10 @@ as a passcode. The two passcodes are knowledge-based secrets only; they are not 
 
 ## Exit and recovery (application-level only)
 
-- `Esc` — close the gate and return to the desktop
-- `Alt + F4` — close the gate
+- `Alt + F4` — close the gate and return to the desktop
 - `Ctrl + Alt + F12` — global exit while the gate runs, if the hotkey is free
-- On-screen **Exit** button
+- `Esc` — no effect (it does not close the gate)
+- On-screen Exit button — none
 
 These keys only close this app. The app does not intercept `Ctrl + Alt + Del` or
 other Windows secure sequences. Ending the app or a crash never disables Explorer.
@@ -123,3 +131,4 @@ Full instructions: `docs/06-build-and-run.md`.
 | [21 — Security and bypass analysis](docs/21-security-and-bypass-analysis.md) | Post-logon gate bypasses, crash behavior, real controls |
 | [22 — Recovery and rollback](docs/22-recovery-and-rollback.md) | Remove the gate, Safe Mode, WinRE, drills, stop conditions |
 | [23 — Post-logon gate implementation](docs/23-post-logon-gate-implementation.md) | Phase 7 implementation, startup procedure, manual tests, limits |
+| [Screenshots](docs/screenshots/) | Real rendered app captures: welcome, entry, error |

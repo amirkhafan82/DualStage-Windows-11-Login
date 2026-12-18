@@ -181,3 +181,32 @@ approves.** The startup entry is not in place on the local machine.
   per-user Startup shortcut procedure (not run with `-Apply`).
 - Documentation updates in README, `docs/02`, `docs/03`, `docs/04`, `docs/06`,
   `docs/07`, `docs/08`, and this file.
+
+## 10. Phase 8 — reference-based visual redesign
+
+The sign-in UI was rebuilt to match the user-supplied Windows 11 sign-in reference
+screenshot:
+
+- Local-only wallpaper (`Assets/Wallpaper.jpg`, 1920 x 1080; ignored by Git).
+- Removed the glass panel, dark overlay, clock, date, disclaimer, success check mark,
+  reveal toggle and on-screen Exit button.
+- Added a fixed 1600 x 900 design canvas inside a `Viewbox` (UniformToFill) with
+  avatar, account name, password field and outlined arrow button placed to match the
+  reference proportions.
+- Welcome screen now shows only the avatar, `Demo User` and a centered arrow button.
+- `Escape` is now consumed and does nothing. `Alt + F4` is handled explicitly as a
+  safe emergency exit. `Ctrl + Alt + F12` registration is unchanged.
+- `WpfFullscreenTests` now checks that no Exit button or extra screens exist.
+
+Live verification in the normal user session on the test machine:
+
+- Rendered window captured at 1920 x 1080 (screenshots in `docs/screenshots/`).
+- Clicked the welcome arrow; clicked the submit arrow; pressed Enter on Welcome.
+- Confirmed Escape has no effect; wrong passcode on both steps shows the same generic
+  line; correct `<DEMO_PASSCODE_1>` then `<DEMO_PASSCODE_2>` fades and closes to the desktop.
+- Confirmed `Alt + F4` exits through the safe path, and forced termination leaves
+  Explorer and the desktop unchanged.
+- `Ctrl + Alt + F12` registration still returned Win32 error 1409 (already owned by
+  another program on the test machine). It remains implemented.
+- Startup scripts were not run with `-Apply`; no Startup shortcut or Windows setting
+  was changed.
