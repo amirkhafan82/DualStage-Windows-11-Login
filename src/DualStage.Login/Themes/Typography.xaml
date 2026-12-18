@@ -6,7 +6,7 @@
 
     <!-- Account name under the avatar -->
     <Style x:Key="AccountNameStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="52" />
+        <Setter Property="FontSize" Value="32" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
@@ -16,19 +16,19 @@
 
     <!-- Placeholder inside the password field -->
     <Style x:Key="PlaceholderStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="27" />
+        <Setter Property="FontSize" Value="17" />
         <Setter Property="Foreground" Value="{StaticResource PlaceholderBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Margin" Value="26,0,0,0" />
+        <Setter Property="Margin" Value="11,0,0,0" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
     <!-- Generic error line under the field -->
     <Style x:Key="ErrorTextStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontSize" Value="17" />
         <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="4,16,0,0" />
+        <Setter Property="Margin" Value="1,11,0,0" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 

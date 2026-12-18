@@ -6,10 +6,10 @@
 
     <!-- Windows 11 password field shell -->
     <Style x:Key="FieldShellStyle" TargetType="Border">
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="3" />
         <Setter Property="Background" Value="{StaticResource FieldBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="BorderThickness" Value="1" />
         <Style.Triggers>
             <Trigger Property="IsKeyboardFocusWithin" Value="True">
                 <Setter Property="Background" Value="{StaticResource FieldFocusBrush}" />
@@ -18,7 +18,7 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Rounded arrow button at the end of the field (and on the welcome screen) -->
+    <!-- Outlined arrow button on the welcome screen -->
     <Style x:Key="ArrowButtonStyle" TargetType="Button">
         <Setter Property="Foreground" Value="White" />
         <Setter Property="Background" Value="Transparent" />
@@ -58,15 +58,47 @@
         </Setter>
     </Style>
 
+    <!-- Borderless submit arrow inside the password field (shown while text is entered) -->
+    <Style x:Key="FieldArrowButtonStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            CornerRadius="2"
+                            Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ArrowHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource ArrowPressedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Hidden passcode input -->
     <Style x:Key="PasscodeInputStyle" TargetType="PasswordBox">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
         <Setter Property="CaretBrush" Value="{StaticResource TextPrimaryBrush}" />
         <Setter Property="SelectionBrush" Value="#CC4CC2FF" />
-        <Setter Property="FontSize" Value="27" />
-        <Setter Property="Padding" Value="26,0,8,0" />
-        <Setter Property="Height" Value="57" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="Padding" Value="10,0,6,0" />
+        <Setter Property="Height" Value="33" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">

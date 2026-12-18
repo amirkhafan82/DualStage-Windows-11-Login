@@ -8,21 +8,22 @@
     <!-- Text -->
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="SecondaryTextBrush" Color="#B3FFFFFF" />
-    <SolidColorBrush x:Key="PlaceholderBrush" Color="#FFAEB4C2" />
-    <SolidColorBrush x:Key="ErrorBrush" Color="#FFE9E3E3" />
+    <SolidColorBrush x:Key="PlaceholderBrush" Color="#EBF2FF" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="#F2F4FF" />
     <SolidColorBrush x:Key="WarningBrush" Color="#FFFFE3A1" />
 
-    <!-- Windows 11 sign-in field and controls -->
-    <SolidColorBrush x:Key="FieldBrush" Color="#CC0D1838" />
-    <SolidColorBrush x:Key="FieldFocusBrush" Color="#E60C1736" />
-    <SolidColorBrush x:Key="FieldBorderBrush" Color="#80B8C1D9" />
-    <SolidColorBrush x:Key="FieldFocusBorderBrush" Color="#E6FFFFFF" />
-    <SolidColorBrush x:Key="ArrowBorderBrush" Color="#E6FFFFFF" />
+    <!-- Windows 11 sign-in field and controls (measured from the reference capture) -->
+    <SolidColorBrush x:Key="FieldBrush" Color="#C2011C4A" />
+    <SolidColorBrush x:Key="FieldFocusBrush" Color="#C2011C4A" />
+    <SolidColorBrush x:Key="FieldBorderBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="FieldFocusBorderBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="FieldFocusAccentBrush" Color="#B4C3FF" />
+    <SolidColorBrush x:Key="ArrowBorderBrush" Color="#CCFFFFFF" />
     <SolidColorBrush x:Key="ArrowHoverBrush" Color="#26FFFFFF" />
     <SolidColorBrush x:Key="ArrowPressedBrush" Color="#40FFFFFF" />
 
-    <!-- Account avatar -->
-    <SolidColorBrush x:Key="AvatarBrush" Color="#D92A4EB4" />
-    <SolidColorBrush x:Key="AvatarGlyphBrush" Color="#FFF6F9FF" />
+    <!-- Account avatar: white disc with dark outline person glyph -->
+    <SolidColorBrush x:Key="AvatarBrush" Color="#FFEFFAFE" />
+    <SolidColorBrush x:Key="AvatarGlyphBrush" Color="#FF3C4E55" />
 
 </ResourceDictionary>

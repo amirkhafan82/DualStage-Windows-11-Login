@@ -8,7 +8,7 @@
         WindowState="Normal"
         ShowInTaskbar="False"
         Topmost="True"
-        Background="#FF061A5C"
+        Background="#FF0B46CC"
         Width="1280"
         Height="720"
         FontFamily="{StaticResource AppFontFamily}"
@@ -23,33 +23,41 @@
 
     <Grid x:Name="Root" ClipToBounds="True">
 
-        <!-- Windows 11-style abstract blue bloom wallpaper -->
+        <!-- Windows 11 sign-in background: blurred Windows 11 lock-screen Bloom image -->
         <Image x:Name="WallpaperImage"
                Stretch="UniformToFill"
                RenderOptions.BitmapScalingMode="HighQuality" />
 
-        <!-- Fixed 16:9 design canvas, scaled to the screen without changing proportions -->
+        <!-- Fixed 16:9 design canvas, scaled to the screen without changing proportions.
+             All coordinates below are measured from the reference capture (1080x612). -->
         <Viewbox Stretch="UniformToFill"
                  HorizontalAlignment="Center"
                  VerticalAlignment="Center">
             <Grid Width="1600" Height="900">
 
-                <!-- Circular account avatar -->
-                <Grid Width="328"
-                      Height="328"
+                <!-- Circular account avatar: white disc (204.4 px) with outline person icon -->
+                <Grid Width="204.4"
+                      Height="204.4"
                       HorizontalAlignment="Left"
                       VerticalAlignment="Top"
-                      Margin="636,146,0,0">
+                      Margin="697.8,211.8,0,0">
                     <Ellipse Fill="{StaticResource AvatarBrush}" />
-                    <!-- Filled account silhouette: head and shoulders -->
-                    <Canvas Width="328" Height="328">
-                        <Ellipse Fill="{StaticResource AvatarGlyphBrush}"
-                                 Width="90"
-                                 Height="90"
-                                 Canvas.Left="119"
-                                 Canvas.Top="91" />
-                        <Path Fill="{StaticResource AvatarGlyphBrush}"
-                              Data="M 86.5,224 C 86.5,201 102,184 124,184 L 204,184 C 226,184 241.5,201 241.5,224 L 241.5,246 C 241.5,257 233,265 222,265 L 106,265 C 95,265 86.5,257 86.5,246 Z" />
+                    <Canvas Width="204.4" Height="204.4">
+                        <!-- Head: ring outline -->
+                        <Ellipse Stroke="{StaticResource AvatarGlyphBrush}"
+                                 StrokeThickness="8.1"
+                                 Fill="Transparent"
+                                 Width="57"
+                                 Height="57"
+                                 Canvas.Left="73.7"
+                                 Canvas.Top="55.9" />
+                        <!-- Shoulders: open arc, ends cut at the bottom -->
+                        <Path Stroke="{StaticResource AvatarGlyphBrush}"
+                              StrokeThickness="8.1"
+                              StrokeStartLineCap="Flat"
+                              StrokeEndLineCap="Flat"
+                              Fill="Transparent"
+                              Data="M 62.9,150 A 41.1,41.1 0 0 1 142.5,150" />
                     </Canvas>
                 </Grid>
 
@@ -58,23 +66,23 @@
                            Text="{Binding DisplayName}"
                            Style="{StaticResource AccountNameStyle}"
                            VerticalAlignment="Top"
-                           Margin="0,532,0,0" />
+                           Margin="0,428,0,0" />
 
                 <!-- First screen: only the account name and an enter arrow -->
                 <Button x:Name="WelcomeSignInButton"
                         Style="{StaticResource ArrowButtonStyle}"
-                        Width="64"
-                        Height="64"
+                        Width="44"
+                        Height="44"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Top"
-                        Margin="0,644,0,0"
+                        Margin="0,496,0,0"
                         Command="{Binding EnterCommand}"
                         Visibility="{Binding IsWelcomeVisible, Converter={StaticResource BoolToVis}}"
                         AutomationProperties.Name="Sign in">
-                    <Viewbox Width="28" Height="28">
+                    <Viewbox Width="20" Height="20">
                         <Path Data="M 2,11 L 19,11 M 12,4 L 19,11 L 12,18"
                               Stroke="White"
-                              StrokeThickness="1.6"
+                              StrokeThickness="1.7"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
                               StrokeLineJoin="Round" />
@@ -83,17 +91,17 @@
 
                 <!-- Passcode entry: identical for both internal verification steps -->
                 <StackPanel x:Name="EntryContent"
-                            Width="533"
+                            Width="308"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Top"
-                            Margin="0,644,0,0"
+                            Margin="0,500,0,0"
                             Visibility="{Binding IsEntryVisible, Converter={StaticResource BoolToVis}}">
                     <StackPanel.RenderTransform>
                         <TranslateTransform x:Name="EntrySlide" Y="0" />
                     </StackPanel.RenderTransform>
 
                     <Border x:Name="FieldShell"
-                            Height="60"
+                            Height="35"
                             Style="{StaticResource FieldShellStyle}">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -123,23 +131,51 @@
 
                             <Button x:Name="SubmitArrowButton"
                                     Grid.Column="1"
-                                    Style="{StaticResource ArrowButtonStyle}"
-                                    Width="52"
-                                    Height="52"
-                                    Margin="0,0,6,0"
+                                    Width="30"
+                                    Height="30"
+                                    Margin="0,0,3,0"
                                     VerticalAlignment="Center"
                                     Command="{Binding SubmitCommand}"
                                     IsEnabled="{Binding IsInputEnabled}"
                                     AutomationProperties.Name="Sign in">
-                                <Viewbox Width="26" Height="26">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource FieldArrowButtonStyle}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Passcode}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <Viewbox Width="18" Height="18">
                                     <Path Data="M 2,11 L 19,11 M 12,4 L 19,11 L 12,18"
                                           Stroke="White"
-                                          StrokeThickness="1.6"
+                                          StrokeThickness="2"
                                           StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round"
                                           StrokeLineJoin="Round" />
                                 </Viewbox>
                             </Button>
+
+                            <!-- Windows 11 focused-input accent line along the bottom edge -->
+                            <Border Grid.ColumnSpan="2"
+                                    Height="1.6"
+                                    VerticalAlignment="Bottom"
+                                    Margin="1,0,1,0"
+                                    CornerRadius="1"
+                                    Background="{StaticResource FieldFocusAccentBrush}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsKeyboardFocusWithin, ElementName=FieldShell}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                            </Border>
                         </Grid>
                     </Border>
 
@@ -150,9 +186,9 @@
 
                     <TextBlock Text="Caps Lock is on"
                                Foreground="{StaticResource WarningBrush}"
-                               FontSize="22"
+                               FontSize="17"
                                HorizontalAlignment="Left"
-                               Margin="4,10,0,0"
+                               Margin="1,10,0,0"
                                Visibility="{Binding CapsLockOn, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
             </Grid>
