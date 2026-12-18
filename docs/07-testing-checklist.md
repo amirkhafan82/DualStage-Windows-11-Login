@@ -33,12 +33,19 @@ The test project covers:
 
 All tests must pass before a release commit.
 
-## Manual: post-logon gate (Phase 8 reference-based UI)
+## Manual: post-logon gate (Phase 10 native-resource UI)
 
 - [ ] App starts in a fullscreen borderless topmost window on the cursor monitor.
 - [ ] Welcome screen shows only the avatar, `Demo User`, and a focused enter arrow.
 - [ ] Click the arrow (or press Enter). The password field appears with focus.
-- [ ] The layout matches `docs/screenshots/welcome.png` and `entry.png`.
+- [ ] The layout matches your local `docs/screenshots/welcome.png`, `entry.png`
+      and `reference-comparison.png` (local-only captures, ignored by Git).
+- [ ] The avatar uses the open-arc person glyph (Segoe MDL2 Assets `U+E77B`), not a
+      closed rounded body.
+- [ ] The account name uses Segoe UI Variable Display; field, placeholder and error
+      use Segoe UI Variable Text.
+- [ ] The submit arrow is hidden while the field is empty and appears when text is
+      entered.
 - [ ] Wrong passcode shows the generic line under the field; the field clears and
       the placeholder returns.
 - [ ] Correct X and then Y show the identical entry screen, then fade and close.

@@ -1,22 +1,28 @@
 # 02 — UI Design Specification
 
-## Design reference (Phase 8)
+## Design reference (Phase 10 — native Windows 11 resources)
 
-The visual target is the real Windows 11 sign-in screen, taken from the reference
-screenshot supplied by the user. The screen is a faithful recreation, not a new
-design:
+The visual target is the real Windows 11 sign-in screen, measured from the reference
+capture and rebuilt from the original resources found on this Windows installation
+(see `docs/24-native-ui-resource-investigation.md`):
 
-- Full-screen abstract blue bloom wallpaper (`Assets/Wallpaper.jpg`), no dark overlay.
-- Large circular account avatar centered in the upper-middle of the screen, with a
-  solid white head-and-shoulders silhouette.
-- Account name (`Demo User`) directly under the avatar.
-- A dark translucent rounded password field below the name, with the placeholder
-  `Password` and a white outlined arrow button at its right end.
+- Full-screen sign-in background derived from the local Windows 11 lock-screen
+  image `C:\Windows\Web\Screen\img100.jpg` (3840 x 2160), blurred and tinted as on
+  the real sign-in screen. The processed `Assets/Wallpaper.jpg` (1920 x 1080) is generated locally by `scripts/generate_wallpaper.py`, ignored by Git, and not redistributed. If the file is absent, the app still builds and uses a solid blue fallback background.
+- Centered white circular account avatar with the native open-arc person glyph from
+  **Segoe MDL2 Assets `U+E77B`**.
+- Account name (`Demo User`) directly under the avatar in
+  **Segoe UI Variable Display**, semibold, white.
+- Dark translucent password field with a thin border, a light accent line along the
+  bottom edge when focused, the placeholder `Password`, and a white forward arrow
+  from **Segoe Fluent Icons `U+E72A`** inside the right edge when text is entered.
+- Error message below the field in **Segoe UI Variable Text**, white, left-aligned.
 - No Mica panel, no card, no clock, no date, no footer, no title bar, no window
   controls, no Exit button and no extra decoration.
 
-Rendered screenshots from the real app are in `docs/screenshots/`:
-`welcome.png`, `entry.png`, and `error.png`.
+Rendered screenshots from the real app are kept locally in `docs/screenshots/`:
+`welcome.png`, `entry.png`, `error.png`, and `reference-comparison.png`. They are
+ignored by Git because they show the local wallpaper and are not redistributed.
 
 ## Layout
 
@@ -24,42 +30,47 @@ The whole composition is drawn on a fixed 16:9 design canvas (1600 x 900) inside
 `Viewbox` with `Stretch="UniformToFill"`, so every element keeps its position and
 size relative to the screen at any resolution or DPI.
 
-| Element | Design value (1600 x 900) |
-| --- | --- |
-| Avatar circle | 328 px diameter, centered horizontally, top at 146 px |
-| Avatar silhouette | Solid white head circle (90 px) + rounded shoulders (155 x 81 px) |
-| Account name | Segoe UI Variable Display, 52 px semi-bold, white, top at 532 px |
-| Welcome arrow button | 64 x 64 px, centered, top at 644 px |
-| Password field | 533 x 60 px, centered, top at 644 px |
-| Password submit arrow | 52 x 52 px, inside the field at the right end |
-| Error text | Under the field, 24 px, left aligned, soft white-red |
-| Caps Lock text | Under the field, 22 px, soft yellow (only when Caps Lock is on) |
+| Element | Design value (1600 x 900) | Reference measurement (scaled to 1600 x 899) |
+| --- | --- | --- |
+| Avatar circle | 204.4 px diameter, centered, top at 211.8 px | 205 x 205 px at (699, 212) |
+| Avatar glyph | Segoe MDL2 Assets `U+E77B`, 102 px, `#FF3C4E55` | 90 x 103 px at (757, 263) |
+| Account name | Segoe UI Variable Display, 32 px semibold, white, top margin 428 px | cap top at y 439 px |
+| Welcome arrow button | 44 x 44 px, centered, top at 496 px, Segoe Fluent Icons `U+E72A` 20 px | no reference state |
+| Password field | 308 x 35 px, centered, top at 500 px, corner radius 3 px | 309 x 34 px at (649, 500) |
+| Field placeholder | Segoe UI Variable Text, 17 px, left margin 11 px | `PIN` at (657, 509) |
+| Password submit arrow | 30 x 30 px inside the field at the right end, Segoe Fluent Icons `U+E72A` 18 px, shown only when text is entered | hidden when empty |
+| Error text | Under the field, 17 px, left aligned, margin top 11 px | no reference error state |
+| Caps Lock text | Under the field, 17 px, soft yellow (only when Caps Lock is on) | not in reference |
 
 ## Visual tokens
 
 | Token | Value |
 | --- | --- |
 | Base text | `#FFFFFFFF` |
-| Placeholder text | `#FFAEB4C2` |
-| Error text | `#FFE9E3E3` |
+| Placeholder text | `#FFEBF2FF` |
+| Error text | `#FFF2F4FF` |
 | Caps Lock warning | `#FFFFE3A1` |
-| Field fill | `#CC0D1838` |
-| Field border | `#80B8C1D9` |
-| Focused field border | `#E6FFFFFF` |
-| Arrow button border | `#E6FFFFFF` |
-| Avatar circle | `#D92A4EB4` |
-| Avatar silhouette | `#FFF6F9FF` |
-| Font family | Segoe UI Variable Display, Segoe UI fallback |
-| Corner radius (field, arrow button) | 4 px / 3 px |
+| Field fill | `#C2011C4A` |
+| Field border | `#33FFFFFF` |
+| Field focus accent line | `#FFB4C3FF` |
+| Arrow button border | `#CCFFFFFF` |
+| Avatar circle | `#FFEFFAFE` |
+| Avatar glyph | `#FF3C4E55` |
+| Body font family | Segoe UI Variable Text, Segoe UI fallback |
+| Display font family | Segoe UI Variable Display, Segoe UI fallback |
+| Icon font family | Segoe Fluent Icons, Segoe MDL2 Assets fallback |
+| Avatar glyph font | Segoe MDL2 Assets |
+| Corner radius (field, arrow button) | 3 px |
 
 ## States shown in the window
 
 1. **Welcome** — only the avatar, account name and a centered outlined arrow button.
    No password field yet. Clicking the arrow (or pressing Enter) opens passcode entry.
    The arrow button has a visible focus/hover highlight.
-2. **Ready** — password field with placeholder `Password` and the arrow button at the
-   right end. Used while waiting for the first passcode and after the first passcode
-   succeeds, so both internal steps look identical.
+2. **Ready** — password field with placeholder `Password`. The submit arrow is hidden
+   while the field is empty and appears inside the right edge when text is entered.
+   Used while waiting for the first passcode and after the first passcode succeeds, so
+   both internal steps look identical.
 3. **Checking** — same screen, field and arrow disabled and dimmed while a passcode is
    checked. Same for both internal steps.
 4. **Error** — same screen; the field clears, the placeholder returns, and the single
@@ -122,3 +133,5 @@ monitor's full bounds (including the taskbar area) and scales with its DPI.
 Hiding the two steps is a visual design choice only. It does not make the demo
 authentication secure or secret from someone who inspects the app, its configuration
 file or the source code. This is a post-logon visual gate, not Windows authentication.
+The real sign-in screen also contains system-only elements (user switcher, footer
+buttons, "I forgot my PIN", "Sign-in options") that are intentionally not reproduced.

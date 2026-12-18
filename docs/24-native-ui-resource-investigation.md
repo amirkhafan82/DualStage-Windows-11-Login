@@ -55,18 +55,20 @@ uses the solid blue fallback background.
 
 The sign-in screen does not use `user.png` for the large centered avatar. The new
 LogonUX host uses a glyph (`DefaultAccountImageGlyph`) inside an ellipse
-(`AccountPictureEllipse`). The matching glyph is **Segoe Fluent Icons `U+E77B`**
+(`AccountPictureEllipse`). The matching glyph is **Segoe MDL2 Assets `U+E77B`**
 ("Contact"): its ink box has an aspect ratio of 0.87, which matches the reference
 avatar icon (90 x 103 px, ratio 0.874). The glyph has an outline head and an open
-shoulder arc with flat ends, exactly as in the reference capture.
+shoulder arc with flat ends, exactly as in the reference capture. Note: the same
+code point in Segoe Fluent Icons (`SegoeIcons.ttf`) draws a closed rounded body,
+which does not match the reference; the MDL2 glyph is the correct one.
 
 ### 2.3 Fonts (`C:\Windows\Fonts\`)
 
 | File | Family | Size | Notes |
 | --- | --- | --- | --- |
 | `SegUIVar.ttf` | Segoe UI Variable | 1,851,000 B | Variable font; WPF exposes `Segoe UI Variable Display`, `Segoe UI Variable Text`, `Segoe UI Variable Small` |
-| `SegoeIcons.ttf` | Segoe Fluent Icons | 472,516 B | Windows 11 icon font; contains `U+E77B` (person) and `U+E72A` (forward arrow) |
-| `segmdl2.ttf` | Segoe MDL2 Assets | 283,820 B | Legacy icon font fallback |
+| `SegoeIcons.ttf` | Segoe Fluent Icons | 472,516 B | Windows 11 icon font; contains `U+E72A` (forward arrow). Its `U+E77B` is a closed rounded body and does not match the reference avatar. |
+| `segmdl2.ttf` | Segoe MDL2 Assets | 283,820 B | Icon font; its `U+E77B` is the open-arc person glyph that matches the reference avatar. |
 | `segoeui.ttf` | Segoe UI | 960,076 B | Base UI font |
 | `segoeuib.ttf` | Segoe UI Bold | 947,364 B | Bold weight |
 | `segoeuisl.ttf` | Segoe UI Semilight | 848,476 B | Semilight weight |
@@ -154,7 +156,7 @@ WPF font enumeration on this machine reports: `Segoe Fluent Icons`, `Segoe MDL2 
 ## 5. Proposed implementation approach
 
 1. Keep the existing WPF architecture and the hidden X/Y authentication flow.
-2. Replace the hand-drawn avatar path with the native Segoe Fluent Icons `U+E77B`
+2. Replace the hand-drawn avatar path with the native Segoe MDL2 Assets `U+E77B`
    glyph, sized to the measured 103 px ink height and centered in the white disc.
 3. Replace the hand-drawn arrow paths with the native Segoe Fluent Icons `U+E72A`
    glyph on the welcome button and inside the field.

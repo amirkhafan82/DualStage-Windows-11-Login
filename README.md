@@ -11,12 +11,18 @@ not unlock Windows, does not change Windows security, and does not stop Task
 Manager, `Ctrl + Alt + Del`, Safe Mode or another account. See
 `docs/21-security-and-bypass-analysis.md`.
 
-## Current phase (Phase 8 — reference-based visual redesign)
+## Current phase (Phase 10 — native Windows 11 UI resources)
 
 - Fullscreen borderless topmost window on the monitor under the mouse cursor.
-- The sign-in screen replicates the real Windows 11 sign-in reference: abstract blue
-  bloom wallpaper, centered circular avatar, account name `Demo User`, and a dark
-  translucent password field with an arrow button at its right end.
+- The sign-in screen replicates the real Windows 11 sign-in reference using original
+  system resources: a locally generated wallpaper derived from the installed
+  Windows 11 lock-screen image (blurred and tinted), Segoe UI Variable fonts, the
+  Segoe MDL2 Assets `U+E77B` account glyph, and the Segoe Fluent Icons `U+E72A`
+  forward arrow. The local wallpaper is ignored by Git and not redistributed; a
+  clean checkout falls back to a solid blue background. See
+  `docs/24-native-ui-resource-investigation.md`.
+- The wallpaper file is not committed because its source is a Microsoft copyrighted
+  image. See `docs/06-build-and-run.md` for local generation and fallback details.
 - Welcome screen shows only the avatar, account name and a centered enter arrow.
   Clicking the arrow (or pressing Enter) opens the password field.
 - Hidden two-passcode entry flow with one generic error message and identical
@@ -131,4 +137,5 @@ Full instructions: `docs/06-build-and-run.md`.
 | [21 — Security and bypass analysis](docs/21-security-and-bypass-analysis.md) | Post-logon gate bypasses, crash behavior, real controls |
 | [22 — Recovery and rollback](docs/22-recovery-and-rollback.md) | Remove the gate, Safe Mode, WinRE, drills, stop conditions |
 | [23 — Post-logon gate implementation](docs/23-post-logon-gate-implementation.md) | Phase 7 implementation, startup procedure, manual tests, limits |
-| [Screenshots](docs/screenshots/) | Real rendered app captures: welcome, entry, error |
+| [24 — Native UI resource investigation](docs/24-native-ui-resource-investigation.md) | Read-only Windows 11 asset, font and sign-in component findings |
+| Screenshots | Kept locally in `docs/screenshots/` and ignored by Git; they show the local wallpaper |
