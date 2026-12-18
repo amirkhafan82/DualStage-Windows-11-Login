@@ -20,8 +20,8 @@ namespace DualStage.Login.Views;
 /// </summary>
 public partial class MainWindow : Window
 {
-    private const int SuccessCloseDelayMs = 650;
-    private const int SuccessFadeOutMs = 220;
+    private const int SuccessCloseDelayMs = 350;
+    private const int SuccessFadeOutMs = 280;
 
     private readonly MainViewModel _vm;
     private readonly IShortcutService _shortcuts;
@@ -68,7 +68,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Let the short success mark show, then fade out and close on the UI thread.
+        // Let the sign-in screen settle briefly, then fade out and close on the UI thread.
         _completionTimer = new DispatcherTimer(DispatcherPriority.Normal)
         {
             Interval = TimeSpan.FromMilliseconds(SuccessCloseDelayMs),
@@ -144,7 +144,17 @@ public partial class MainWindow : Window
     {
         UpdateCapsLock();
 
+        // Escape has no effect in every state. It must not close or change the screen.
         if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        // Alt+F4 is an application-level emergency exit. It uses the safe exit path.
+        bool isAltF4 = (e.Key == Key.System && e.SystemKey == Key.F4) ||
+                       (e.Key == Key.F4 && Keyboard.Modifiers.HasFlag(ModifierKeys.Alt));
+        if (isAltF4)
         {
             e.Handled = true;
             _vm.RequestExit();
@@ -153,7 +163,7 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.Enter)
         {
-            // Keep Enter working normally on buttons and the reveal toggle.
+            // Keep Enter working normally on buttons.
             IInputElement? focused = Keyboard.FocusedElement;
             if (focused is not ButtonBase)
             {
@@ -209,10 +219,6 @@ public partial class MainWindow : Window
             case nameof(MainViewModel.UiState):
                 OnUiStateChanged();
                 break;
-
-            case nameof(MainViewModel.ErrorMessage):
-                AnimateError();
-                break;
         }
     }
 
@@ -253,12 +259,10 @@ public partial class MainWindow : Window
                 break;
 
             case UiState.Error:
-                PlayShake();
                 FocusPasscodeInput();
                 break;
 
             case UiState.Completed:
-                PlaySuccess();
                 break;
         }
     }
@@ -282,17 +286,7 @@ public partial class MainWindow : Window
             DispatcherPriority.Input,
             new Action(() =>
             {
-                if (!_vm.IsInputEnabled)
-                {
-                    return;
-                }
-
-                if (_vm.IsPasscodeRevealed)
-                {
-                    PasscodeText.Focus();
-                    PasscodeText.CaretIndex = PasscodeText.Text.Length;
-                }
-                else
+                if (_vm.IsInputEnabled)
                 {
                     PasscodeBox.Focus();
                 }
@@ -301,14 +295,14 @@ public partial class MainWindow : Window
 
     private void PlayWelcomeAnimation()
     {
-        WelcomeContent.Opacity = 0;
-        WelcomeSlide.Y = 14;
+        AccountName.Opacity = 0;
+        WelcomeSignInButton.Opacity = 0;
 
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
         var duration = new Duration(TimeSpan.FromMilliseconds(260));
 
-        WelcomeContent.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
-        WelcomeSlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, duration) { EasingFunction = ease });
+        AccountName.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+        WelcomeSignInButton.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
     }
 
     private void PlayEntryAnimation()
@@ -316,64 +310,18 @@ public partial class MainWindow : Window
         // Runs once when the passcode field is first shown. It never replays between the
         // internal verification states, so the entry screen looks identical throughout.
         EntryContent.Opacity = 0;
-        EntrySlide.Y = 14;
+        EntrySlide.Y = 10;
 
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        var duration = new Duration(TimeSpan.FromMilliseconds(220));
+        var duration = new Duration(TimeSpan.FromMilliseconds(200));
 
         EntryContent.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
-        EntrySlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, duration) { EasingFunction = ease });
-    }
-
-    private void PlayShake()
-    {
-        var animation = new DoubleAnimationUsingKeyFrames
-        {
-            Duration = new Duration(TimeSpan.FromMilliseconds(340)),
-        };
-        animation.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0.00)));
-        animation.KeyFrames.Add(new EasingDoubleKeyFrame(-9, KeyTime.FromPercent(0.14), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
-        animation.KeyFrames.Add(new EasingDoubleKeyFrame(9, KeyTime.FromPercent(0.32), new QuadraticEase { EasingMode = EasingMode.EaseInOut }));
-        animation.KeyFrames.Add(new EasingDoubleKeyFrame(-6, KeyTime.FromPercent(0.50), new QuadraticEase { EasingMode = EasingMode.EaseInOut }));
-        animation.KeyFrames.Add(new EasingDoubleKeyFrame(4, KeyTime.FromPercent(0.68), new QuadraticEase { EasingMode = EasingMode.EaseInOut }));
-        animation.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(0.86), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
-        FieldShake.BeginAnimation(TranslateTransform.XProperty, animation);
-    }
-
-    private void AnimateError()
-    {
-        if (!_vm.IsErrorVisible)
-        {
-            ErrorText.Opacity = 0;
-            return;
-        }
-
-        ErrorText.BeginAnimation(
-            OpacityProperty,
-            new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(160)))
-            {
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
-            });
-    }
-
-    private void PlaySuccess()
-    {
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        SuccessContent.BeginAnimation(
-            OpacityProperty,
-            new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(260))) { EasingFunction = ease });
-
-        var scaleAnimation = new DoubleAnimation(0.7, 1, new Duration(TimeSpan.FromMilliseconds(360)))
-        {
-            EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 },
-        };
-        SuccessScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnimation);
-        SuccessScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnimation);
+        EntrySlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, duration) { EasingFunction = ease });
     }
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
-        // Clear both passcode buffers before the window closes (Esc, Alt+F4, hotkey, command).
+        // Clear both passcode buffers before the window closes (Alt+F4, hotkey, command).
         _completionTimer?.Stop();
         _completionTimer = null;
         _vm.PrepareExit();

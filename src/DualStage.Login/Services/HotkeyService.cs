@@ -50,7 +50,7 @@ public sealed class HotkeyService : IShortcutService
         else
         {
             int error = Marshal.GetLastWin32Error();
-            _log.Warn($"Global exit hotkey could not be registered (Win32 error {error}). ESC and Alt+F4 still work.");
+            _log.Warn($"Global exit hotkey could not be registered (Win32 error {error}). Alt+F4 still works.");
         }
     }
 

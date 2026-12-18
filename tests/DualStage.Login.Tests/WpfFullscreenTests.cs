@@ -40,14 +40,67 @@ public sealed class WpfFullscreenTests
                 Assert.True(window.Topmost);
                 Assert.False(window.ShowInTaskbar);
                 Assert.NotNull(window.FindName("WelcomeSignInButton"));
+                Assert.NotNull(window.FindName("SubmitArrowButton"));
                 Assert.NotNull(window.FindName("PasscodeBox"));
-                Assert.NotNull(window.FindName("ExitButton"));
             }
             finally
             {
                 window.Close();
             }
         });
+    }
+
+    [Fact]
+    public void MainWindow_HasNoExitButton_NoTitleBarChrome_AndNoExtraScreens()
+    {
+        RunOnSta(() =>
+        {
+            using var harness = new TestHarness();
+            EnsureApplicationResources();
+            var log = new FakeLogService();
+            var monitor = new FakeMonitorService(new MonitorBounds(0, 0, 1920, 1080));
+
+            var window = new MainWindow(harness.ViewModel, new HotkeyService(log), monitor, log);
+            try
+            {
+                // No on-screen exit control or extra content exists.
+                Assert.Null(window.FindName("ExitButton"));
+                Assert.Null(window.FindName("SuccessContent"));
+                Assert.Null(window.FindName("PasscodeText"));
+                Assert.Null(window.FindName("RevealToggle"));
+
+                // Every Button in the window is a sign-in arrow or the welcome arrow; none is Exit.
+                List<Button> buttons = FindLogicalChildren<Button>(window).ToList();
+                Assert.NotEmpty(buttons);
+                Assert.DoesNotContain(buttons, b =>
+                    string.Equals(b.Content as string, "Exit", StringComparison.OrdinalIgnoreCase));
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    private static IEnumerable<T> FindLogicalChildren<T>(DependencyObject root) where T : DependencyObject
+    {
+        foreach (object childObject in LogicalTreeHelper.GetChildren(root))
+        {
+            if (childObject is not DependencyObject child)
+            {
+                continue;
+            }
+
+            if (child is T typed)
+            {
+                yield return typed;
+            }
+
+            foreach (T descendant in FindLogicalChildren<T>(child))
+            {
+                yield return descendant;
+            }
+        }
     }
 
     private static Application? _application;

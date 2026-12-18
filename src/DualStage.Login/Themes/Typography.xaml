@@ -4,20 +4,32 @@
         <ResourceDictionary Source="Colors.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <Style x:Key="TitleTextStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="24" />
+    <!-- Account name under the avatar -->
+    <Style x:Key="AccountNameStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="52" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="TextAlignment" Value="Center" />
-        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
     </Style>
 
-    <Style x:Key="SecondaryTextStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="13.5" />
-        <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
-        <Setter Property="TextAlignment" Value="Center" />
-        <Setter Property="TextWrapping" Value="Wrap" />
+    <!-- Placeholder inside the password field -->
+    <Style x:Key="PlaceholderStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="27" />
+        <Setter Property="Foreground" Value="{StaticResource PlaceholderBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="26,0,0,0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
+    <!-- Generic error line under the field -->
+    <Style x:Key="ErrorTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="4,16,0,0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
 
 </ResourceDictionary>

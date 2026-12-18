@@ -8,34 +8,21 @@
     <!-- Text -->
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="SecondaryTextBrush" Color="#B3FFFFFF" />
-    <SolidColorBrush x:Key="TertiaryTextBrush" Color="#80FFFFFF" />
+    <SolidColorBrush x:Key="PlaceholderBrush" Color="#FFAEB4C2" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="#FFE9E3E3" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFFFE3A1" />
 
-    <!-- Accent and status -->
-    <SolidColorBrush x:Key="AccentBrush" Color="#FF4CC2FF" />
-    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF6FCEFF" />
-    <SolidColorBrush x:Key="AccentPressedBrush" Color="#FF3AAFE8" />
-    <SolidColorBrush x:Key="ErrorBrush" Color="#FFFF99A8" />
-    <SolidColorBrush x:Key="WarningBrush" Color="#FFFFD166" />
+    <!-- Windows 11 sign-in field and controls -->
+    <SolidColorBrush x:Key="FieldBrush" Color="#CC0D1838" />
+    <SolidColorBrush x:Key="FieldFocusBrush" Color="#E60C1736" />
+    <SolidColorBrush x:Key="FieldBorderBrush" Color="#80B8C1D9" />
+    <SolidColorBrush x:Key="FieldFocusBorderBrush" Color="#E6FFFFFF" />
+    <SolidColorBrush x:Key="ArrowBorderBrush" Color="#E6FFFFFF" />
+    <SolidColorBrush x:Key="ArrowHoverBrush" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="ArrowPressedBrush" Color="#40FFFFFF" />
 
-    <!-- Panels and fields -->
-    <SolidColorBrush x:Key="PanelFillBrush" Color="#3D0E131A" />
-    <SolidColorBrush x:Key="PanelBorderBrush" Color="#26FFFFFF" />
-    <SolidColorBrush x:Key="FieldBrush" Color="#26FFFFFF" />
-    <SolidColorBrush x:Key="FieldFocusBrush" Color="#30FFFFFF" />
-    <SolidColorBrush x:Key="FieldBorderBrush" Color="#40FFFFFF" />
-    <SolidColorBrush x:Key="SubtleHoverBrush" Color="#26FFFFFF" />
-    <SolidColorBrush x:Key="SubtlePressedBrush" Color="#3DFFFFFF" />
-
-    <!-- Multi-stop gradients -->
-    <LinearGradientBrush x:Key="OverlayBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#59000000" Offset="0" />
-        <GradientStop Color="#8C000000" Offset="0.55" />
-        <GradientStop Color="#D9000000" Offset="1" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="AvatarBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF1F4FB8" Offset="0" />
-        <GradientStop Color="#FF3EA6E8" Offset="1" />
-    </LinearGradientBrush>
+    <!-- Account avatar -->
+    <SolidColorBrush x:Key="AvatarBrush" Color="#D92A4EB4" />
+    <SolidColorBrush x:Key="AvatarGlyphBrush" Color="#FFF6F9FF" />
 
 </ResourceDictionary>

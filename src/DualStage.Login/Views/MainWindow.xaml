@@ -8,7 +8,7 @@
         WindowState="Normal"
         ShowInTaskbar="False"
         Topmost="True"
-        Background="Black"
+        Background="#FF061A5C"
         Width="1280"
         Height="720"
         FontFamily="{StaticResource AppFontFamily}"
@@ -23,219 +23,139 @@
 
     <Grid x:Name="Root" ClipToBounds="True">
 
-        <!-- Windows 11-inspired wallpaper -->
+        <!-- Windows 11-style abstract blue bloom wallpaper -->
         <Image x:Name="WallpaperImage"
                Stretch="UniformToFill"
                RenderOptions.BitmapScalingMode="HighQuality" />
 
-        <!-- Readability overlay -->
-        <Rectangle Fill="{StaticResource OverlayBrush}" />
+        <!-- Fixed 16:9 design canvas, scaled to the screen without changing proportions -->
+        <Viewbox Stretch="UniformToFill"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center">
+            <Grid Width="1600" Height="900">
 
-        <Grid Margin="48,32,48,28">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+                <!-- Circular account avatar -->
+                <Grid Width="328"
+                      Height="328"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Top"
+                      Margin="636,146,0,0">
+                    <Ellipse Fill="{StaticResource AvatarBrush}" />
+                    <!-- Filled account silhouette: head and shoulders -->
+                    <Canvas Width="328" Height="328">
+                        <Ellipse Fill="{StaticResource AvatarGlyphBrush}"
+                                 Width="90"
+                                 Height="90"
+                                 Canvas.Left="119"
+                                 Canvas.Top="91" />
+                        <Path Fill="{StaticResource AvatarGlyphBrush}"
+                              Data="M 86.5,224 C 86.5,201 102,184 124,184 L 204,184 C 226,184 241.5,201 241.5,224 L 241.5,246 C 241.5,257 233,265 222,265 L 106,265 C 95,265 86.5,257 86.5,246 Z" />
+                    </Canvas>
+                </Grid>
 
-            <!-- Sign-in panel -->
-            <Border Grid.Row="1"
-                    Style="{StaticResource GlassPanelStyle}"
-                    Width="460"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-                <StackPanel>
+                <!-- Account name -->
+                <TextBlock x:Name="AccountName"
+                           Text="{Binding DisplayName}"
+                           Style="{StaticResource AccountNameStyle}"
+                           VerticalAlignment="Top"
+                           Margin="0,532,0,0" />
 
-                    <!-- User avatar -->
-                    <Grid Width="96" Height="96" HorizontalAlignment="Center">
-                        <Ellipse Fill="{StaticResource AvatarBrush}" />
-                        <TextBlock Text="&#xE77B;"
-                                   FontFamily="{StaticResource IconFontFamily}"
-                                   FontSize="42"
-                                   Foreground="White"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
-                    </Grid>
-                    <TextBlock Text="{Binding DisplayName}"
-                               FontSize="20"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource TextPrimaryBrush}"
-                               HorizontalAlignment="Center"
-                               Margin="0,14,0,0" />
+                <!-- First screen: only the account name and an enter arrow -->
+                <Button x:Name="WelcomeSignInButton"
+                        Style="{StaticResource ArrowButtonStyle}"
+                        Width="64"
+                        Height="64"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Margin="0,644,0,0"
+                        Command="{Binding EnterCommand}"
+                        Visibility="{Binding IsWelcomeVisible, Converter={StaticResource BoolToVis}}"
+                        AutomationProperties.Name="Sign in">
+                    <Viewbox Width="28" Height="28">
+                        <Path Data="M 2,11 L 19,11 M 12,4 L 19,11 L 12,18"
+                              Stroke="White"
+                              StrokeThickness="1.6"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round" />
+                    </Viewbox>
+                </Button>
 
-                    <!-- Click-to-enter screen -->
-                    <StackPanel x:Name="WelcomeContent"
-                                Visibility="{Binding IsWelcomeVisible, Converter={StaticResource BoolToVis}}">
-                        <StackPanel.RenderTransform>
-                            <TranslateTransform x:Name="WelcomeSlide" Y="0" />
-                        </StackPanel.RenderTransform>
+                <!-- Passcode entry: identical for both internal verification steps -->
+                <StackPanel x:Name="EntryContent"
+                            Width="533"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top"
+                            Margin="0,644,0,0"
+                            Visibility="{Binding IsEntryVisible, Converter={StaticResource BoolToVis}}">
+                    <StackPanel.RenderTransform>
+                        <TranslateTransform x:Name="EntrySlide" Y="0" />
+                    </StackPanel.RenderTransform>
 
-                        <TextBlock Text="Sign in"
-                                   Style="{StaticResource TitleTextStyle}"
-                                   Margin="0,26,0,0" />
-                        <TextBlock Text="Click Sign in to continue."
-                                   Style="{StaticResource SecondaryTextStyle}"
-                                   Margin="0,6,0,0" />
+                    <Border x:Name="FieldShell"
+                            Height="60"
+                            Style="{StaticResource FieldShellStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
 
-                        <Button x:Name="WelcomeSignInButton"
-                                Style="{StaticResource AccentButtonStyle}"
-                                Content="Sign in"
-                                Command="{Binding EnterCommand}"
-                                Height="42"
-                                Margin="0,24,0,0"
-                                AutomationProperties.Name="Sign in" />
-                    </StackPanel>
+                            <TextBlock Grid.Column="0" Text="Password">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource PlaceholderStyle}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Passcode}" Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
 
-                    <!-- Sign-in content (identical for every verification state) -->
-                    <StackPanel x:Name="EntryContent"
-                                Visibility="{Binding IsEntryVisible, Converter={StaticResource BoolToVis}}">
-                        <StackPanel.RenderTransform>
-                            <TranslateTransform x:Name="EntrySlide" Y="0" />
-                        </StackPanel.RenderTransform>
-
-                        <TextBlock Text="Enter your passcode"
-                                   Style="{StaticResource TitleTextStyle}"
-                                   Margin="0,26,0,0" />
-                        <TextBlock Text="Enter your passcode to continue."
-                                   Style="{StaticResource SecondaryTextStyle}"
-                                   Margin="0,6,0,0" />
-
-                        <!-- Rounded passcode field -->
-                        <Border x:Name="FieldShell"
-                                Style="{StaticResource FieldShellStyle}"
-                                Margin="0,22,0,0">
-                            <Border.RenderTransform>
-                                <TranslateTransform x:Name="FieldShake" X="0" />
-                            </Border.RenderTransform>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <PasswordBox x:Name="PasscodeBox"
-                                             Grid.Column="0"
-                                             Style="{StaticResource PasscodeInputStyle}"
-                                             IsEnabled="{Binding IsInputEnabled}"
-                                             Visibility="{Binding IsPasscodeRevealed, Converter={StaticResource InverseBoolToVis}}"
-                                             PasswordChanged="PasscodeBox_PasswordChanged" />
-
-                                <TextBox x:Name="PasscodeText"
+                            <PasswordBox x:Name="PasscodeBox"
                                          Grid.Column="0"
-                                         Style="{StaticResource RevealedInputStyle}"
+                                         Style="{StaticResource PasscodeInputStyle}"
                                          IsEnabled="{Binding IsInputEnabled}"
-                                         Visibility="{Binding IsPasscodeRevealed, Converter={StaticResource BoolToVis}}"
-                                         Text="{Binding Passcode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                         AutomationProperties.Name="Password"
+                                         PasswordChanged="PasscodeBox_PasswordChanged" />
 
-                                <ToggleButton Grid.Column="1"
-                                              Style="{StaticResource RevealToggleStyle}"
-                                              IsChecked="{Binding IsPasscodeRevealed, Mode=TwoWay}"
-                                              IsEnabled="{Binding IsRevealEnabled}"
-                                              VerticalAlignment="Center"
-                                              Margin="0,0,6,0"
-                                              ToolTip="Show or hide the passcode"
-                                              AutomationProperties.Name="Show or hide passcode" />
-                            </Grid>
-                        </Border>
-
-                        <TextBlock Text="Caps Lock is on"
-                                   Foreground="{StaticResource WarningBrush}"
-                                   FontSize="12"
-                                   HorizontalAlignment="Left"
-                                   Margin="2,6,0,0"
-                                   Visibility="{Binding CapsLockOn, Converter={StaticResource BoolToVis}}" />
-
-                        <TextBlock x:Name="ErrorText"
-                                   Text="{Binding ErrorMessage}"
-                                   Foreground="{StaticResource ErrorBrush}"
-                                   FontSize="13.5"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   Margin="4,10,4,0"
-                                   MinHeight="20"
-                                   Opacity="0"
-                                   Visibility="{Binding IsErrorVisible, Converter={StaticResource BoolToVis}}" />
-
-                        <Button Style="{StaticResource AccentButtonStyle}"
-                                Content="{Binding SubmitButtonText}"
-                                Command="{Binding SubmitCommand}"
-                                Margin="0,14,0,0" />
-                    </StackPanel>
-
-                    <!-- Brief success mark; the window closes automatically -->
-                    <StackPanel x:Name="SuccessContent"
-                                Visibility="{Binding IsSuccessVisible, Converter={StaticResource BoolToVis}}"
-                                Opacity="0"
-                                Margin="0,24,0,0">
-                        <Grid x:Name="SuccessBadge"
-                              Width="76"
-                              Height="76"
-                              HorizontalAlignment="Center"
-                              RenderTransformOrigin="0.5,0.5">
-                            <Grid.RenderTransform>
-                                <ScaleTransform x:Name="SuccessScale" ScaleX="1" ScaleY="1" />
-                            </Grid.RenderTransform>
-                            <Ellipse Fill="#334CC2FF"
-                                     Stroke="{StaticResource AccentBrush}"
-                                     StrokeThickness="2" />
-                            <TextBlock Text="&#xE73E;"
-                                       FontFamily="{StaticResource IconFontFamily}"
-                                       FontSize="32"
-                                       Foreground="{StaticResource AccentBrush}"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center" />
+                            <Button x:Name="SubmitArrowButton"
+                                    Grid.Column="1"
+                                    Style="{StaticResource ArrowButtonStyle}"
+                                    Width="52"
+                                    Height="52"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding SubmitCommand}"
+                                    IsEnabled="{Binding IsInputEnabled}"
+                                    AutomationProperties.Name="Sign in">
+                                <Viewbox Width="26" Height="26">
+                                    <Path Data="M 2,11 L 19,11 M 12,4 L 19,11 L 12,18"
+                                          Stroke="White"
+                                          StrokeThickness="1.6"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" />
+                                </Viewbox>
+                            </Button>
                         </Grid>
+                    </Border>
 
-                        <TextBlock Text="Welcome"
-                                   Style="{StaticResource TitleTextStyle}"
-                                   Margin="0,18,0,0" />
-                    </StackPanel>
+                    <TextBlock x:Name="ErrorText"
+                               Text="{Binding ErrorMessage}"
+                               Style="{StaticResource ErrorTextStyle}"
+                               Visibility="{Binding IsErrorVisible, Converter={StaticResource BoolToVis}}" />
 
-                    <!-- Exit link (always available) -->
-                    <Button x:Name="ExitButton"
-                            Style="{StaticResource SubtleButtonStyle}"
-                            Content="Exit"
-                            Command="{Binding ExitCommand}"
-                            ToolTip="Close this screen (Esc)"
-                            AutomationProperties.Name="Exit sign-in screen"
-                            Margin="0,12,0,0" />
-                </StackPanel>
-            </Border>
-
-            <!-- Bottom bar: live clock and disclaimer -->
-            <Grid Grid.Row="2" VerticalAlignment="Bottom" Margin="4,28,4,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" VerticalAlignment="Bottom">
-                    <TextBlock Text="{Binding ClockTime}"
-                               FontSize="64"
-                               FontWeight="Light"
-                               Foreground="White"
-                               TextOptions.TextFormattingMode="Ideal">
-                        <TextBlock.Effect>
-                            <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.55" Color="Black" />
-                        </TextBlock.Effect>
-                    </TextBlock>
-                    <TextBlock Text="{Binding ClockDate}"
-                               FontSize="17"
-                               Foreground="{StaticResource SecondaryTextBrush}"
-                               Margin="4,-6,0,0">
-                        <TextBlock.Effect>
-                            <DropShadowEffect BlurRadius="12" ShadowDepth="0" Opacity="0.55" Color="Black" />
-                        </TextBlock.Effect>
-                    </TextBlock>
-                </StackPanel>
-
-                <StackPanel Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                    <TextBlock Text="{Binding Disclaimer}"
-                               FontSize="12"
-                               Foreground="{StaticResource SecondaryTextBrush}"
-                               HorizontalAlignment="Right" />
+                    <TextBlock Text="Caps Lock is on"
+                               Foreground="{StaticResource WarningBrush}"
+                               FontSize="22"
+                               HorizontalAlignment="Left"
+                               Margin="4,10,0,0"
+                               Visibility="{Binding CapsLockOn, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
             </Grid>
-        </Grid>
+        </Viewbox>
     </Grid>
 </Window>
