@@ -3,10 +3,13 @@
 The output file is ignored by Git and must not be redistributed. If it is absent,
 the app builds and runs with a solid blue fallback background.
 
-Source file: %WINDIR%\\Web\\Screen\\img100.jpg (3840x2160, Microsoft / Six N. Five).
+Source file: %WINDIR%\\Web\\Screen\\img100.jpg (3840x2160, Microsoft / Six N. Five,
+SHA-256 61643221d2f14be9e180e507d98abea29eebfb7472797342ec3e25073b7e4cad).
 The Windows 11 sign-in screen shows this lock-screen image blurred and tinted.
 This script reproduces that treatment at 1920x1080 and applies a smooth tone
 correction so the result matches the supplied reference capture.
+The source is a Microsoft copyrighted asset from the licensed Windows installation;
+do not redistribute it as a standalone asset.
 
 Requires: Pillow and numpy (development only; the app itself has no Python dependency).
 """

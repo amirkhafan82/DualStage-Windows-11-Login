@@ -42,23 +42,15 @@
                       VerticalAlignment="Top"
                       Margin="697.8,211.8,0,0">
                     <Ellipse Fill="{StaticResource AvatarBrush}" />
-                    <Canvas Width="204.4" Height="204.4">
-                        <!-- Head: ring outline -->
-                        <Ellipse Stroke="{StaticResource AvatarGlyphBrush}"
-                                 StrokeThickness="8.1"
-                                 Fill="Transparent"
-                                 Width="57"
-                                 Height="57"
-                                 Canvas.Left="73.7"
-                                 Canvas.Top="55.9" />
-                        <!-- Shoulders: open arc, ends cut at the bottom -->
-                        <Path Stroke="{StaticResource AvatarGlyphBrush}"
-                              StrokeThickness="8.1"
-                              StrokeStartLineCap="Flat"
-                              StrokeEndLineCap="Flat"
-                              Fill="Transparent"
-                              Data="M 62.9,150 A 41.1,41.1 0 0 1 142.5,150" />
-                    </Canvas>
+                    <!-- Native Windows 11 default account glyph: Segoe MDL2 Assets U+E77B -->
+                    <TextBlock Text="&#xE77B;"
+                               FontFamily="{StaticResource AvatarGlyphFontFamily}"
+                               FontSize="102"
+                               Foreground="{StaticResource AvatarGlyphBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Margin="5,3,0,0"
+                               IsHitTestVisible="False" />
                 </Grid>
 
                 <!-- Account name -->
@@ -79,14 +71,13 @@
                         Command="{Binding EnterCommand}"
                         Visibility="{Binding IsWelcomeVisible, Converter={StaticResource BoolToVis}}"
                         AutomationProperties.Name="Sign in">
-                    <Viewbox Width="20" Height="20">
-                        <Path Data="M 2,11 L 19,11 M 12,4 L 19,11 L 12,18"
-                              Stroke="White"
-                              StrokeThickness="1.7"
-                              StrokeStartLineCap="Round"
-                              StrokeEndLineCap="Round"
-                              StrokeLineJoin="Round" />
-                    </Viewbox>
+                    <!-- Native Windows 11 forward arrow: Segoe Fluent Icons U+E72A -->
+                    <TextBlock Text="&#xE72A;"
+                               FontFamily="{StaticResource IconFontFamily}"
+                               FontSize="20"
+                               Foreground="White"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
                 </Button>
 
                 <!-- Passcode entry: identical for both internal verification steps -->
@@ -148,14 +139,12 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Button.Style>
-                                <Viewbox Width="18" Height="18">
-                                    <Path Data="M 2,11 L 19,11 M 12,4 L 19,11 L 12,18"
-                                          Stroke="White"
-                                          StrokeThickness="2"
-                                          StrokeStartLineCap="Round"
-                                          StrokeEndLineCap="Round"
-                                          StrokeLineJoin="Round" />
-                                </Viewbox>
+                                <TextBlock Text="&#xE72A;"
+                                           FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="18"
+                                           Foreground="White"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
                             </Button>
 
                             <!-- Windows 11 focused-input accent line along the bottom edge -->

@@ -1,9 +1,12 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Typography -->
-    <FontFamily x:Key="AppFontFamily">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <!-- Typography: installed Windows 11 fonts -->
+    <FontFamily x:Key="AppFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="DisplayFontFamily">Segoe UI Variable Display, Segoe UI</FontFamily>
     <FontFamily x:Key="IconFontFamily">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <!-- The open-arc person glyph exists in Segoe MDL2 Assets (U+E77B), not in Segoe Fluent Icons -->
+    <FontFamily x:Key="AvatarGlyphFontFamily">Segoe MDL2 Assets</FontFamily>
 
     <!-- Text -->
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFFFF" />
